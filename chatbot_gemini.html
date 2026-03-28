@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Pastoral — Ajude o Ministério</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   CHATBOT PASTORAL — AJUDE O MINISTÉRIO
+   Powered by Google Gemini API (Gratuito)
+   
+   COMO USAR EM OUTRAS PÁGINAS:
+   1. Copie o bloco marcado como WIDGET
+   2. Cole antes do </body> de cada página
+   3. Substitua SUA_API_KEY pela sua chave
+   
+   PEGAR API KEY GRÁTIS:
+   → aistudio.google.com → "Get API key"
+   → Sem cartão de crédito necessário
+════════════════════════════════════════ */
+:root{
+  --gold:#B8813A;--gold2:#D4A55A;--gold3:#F0C878;
+  --deep:#1A1208;--text:#2C1F0A;--muted:#7A6A52;--muted2:#A08C70;
+  --cream:#FDFAF4;--warm:#F7F0E4;--warm2:#EFE5D0;
+  --teal:#1F6B62;--teal2:#2A9486;
+  --border:rgba(184,129,58,0.18);--shadow:rgba(58,35,10,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#EFE5D0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 24px;}
+
+/* ── DEMO PAGE ── */
+.demo-wrap{max-width:680px;width:100%;}
+.demo-logo{font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--deep);margin-bottom:4px;}
+.demo-logo em{font-style:italic;color:var(--gold);}
+.demo-title{font-family:'Lora',serif;font-size:32px;font-weight:700;color:var(--deep);margin-bottom:10px;line-height:1.2;}
+.demo-title em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.demo-sub{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:28px;}
+
+/* STEP SETUP */
+.setup-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 32px;margin-bottom:20px;}
+.setup-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;font-size:12px;font-weight:800;margin-right:10px;flex-shrink:0;}
+.setup-title{font-size:15px;font-weight:700;color:var(--deep);margin-bottom:10px;display:flex;align-items:center;}
+.setup-text{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+.setup-code{background:var(--deep);border-radius:10px;padding:14px 18px;font-family:monospace;font-size:13px;color:var(--gold3);line-height:1.7;margin-bottom:12px;overflow-x:auto;}
+.setup-code .cm{color:rgba(255,255,255,.28);}
+.setup-code .ck{color:#7dd3fc;}
+.setup-code .cv{color:#86efac;}
+.setup-code .cs{color:var(--gold2);}
+.btn-aistudio{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 16px rgba(21,101,192,.3);}
+.btn-aistudio:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(21,101,192,.4);}
+
+/* API KEY INPUT */
+.key-input-wrap{display:flex;gap:10px;margin-top:12px;}
+.key-input{flex:1;padding:11px 15px;background:var(--warm);border:1.5px solid rgba(184,129,58,.2);border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.key-input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,129,58,.1);background:#fff;}
+.key-input::placeholder{color:var(--muted2);}
+.btn-salvar{padding:11px 20px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;transition:transform .2s,box-shadow .2s;white-space:nowrap;box-shadow:0 4px 16px rgba(184,129,58,.3);}
+.btn-salvar:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(184,129,58,.45);}
+.key-status{margin-top:8px;font-size:12px;color:var(--muted2);}
+.key-status.ok{color:var(--teal2);}
+.key-status.err{color:#C0392B;}
+
+/* FEATURE CARDS */
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.feature-card{background:var(--warm);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.feature-icon{font-size:22px;margin-bottom:7px;}
+.feature-title{font-size:13px;font-weight:700;color:var(--deep);margin-bottom:3px;}
+.feature-text{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ════ WIDGET DO CHATBOT ════ */
+.chat-fab{
+  position:fixed;bottom:28px;right:28px;z-index:9990;
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  border:none;box-shadow:0 6px 28px rgba(31,107,98,.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .3s,box-shadow .3s;cursor:pointer;
+}
+.chat-fab:hover{transform:translateY(-3px) scale(1.06);}
+.chat-fab.open{background:linear-gradient(135deg,var(--deep),#2C1F0A);}
+.fab-icon-close{display:none;}
+.chat-fab.open .fab-icon-open{display:none;}
+.chat-fab.open .fab-icon-close{display:block!important;}
+.fab-unread{
+  position:absolute;top:-2px;right:-2px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--gold);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:10px;font-weight:800;
+  display:none;align-items:center;justify-content:center;
+  border:2px solid var(--cream);
+}
+.fab-unread.show{display:flex;}
+.fab-pulse{
+  position:absolute;inset:-8px;border-radius:50%;
+  background:rgba(31,107,98,.22);
+  animation:fabPulse 2.5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes fabPulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.3);opacity:0}}
+
+.chat-window{
+  position:fixed;bottom:100px;right:28px;z-index:9989;
+  width:380px;max-width:calc(100vw - 32px);
+  height:560px;max-height:calc(100vh - 130px);
+  background:#fff;border-radius:22px;
+  border:1px solid rgba(184,129,58,.15);
+  box-shadow:0 24px 80px rgba(26,18,8,.2),0 8px 24px rgba(26,18,8,.1);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:scale(.92) translateY(16px);opacity:0;
+  transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .3s;
+  pointer-events:none;
+}
+.chat-window.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
+
+.chat-header{
+  background:linear-gradient(135deg,var(--deep),#2C1F0A);
+  padding:15px 17px;display:flex;align-items:center;gap:11px;
+  position:relative;overflow:hidden;flex-shrink:0;
+}
+.chat-header::before{
+  content:'';position:absolute;top:-40%;right:-20%;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,129,58,.12),transparent);
+  pointer-events:none;
+}
+.chat-av{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(184,129,58,.35);
+}
+.chat-av-name{font-size:14px;font-weight:700;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;}
+.chat-av-status{
+  display:flex;align-items:center;gap:5px;
+  font-size:11px;color:rgba(255,255,255,.52);
+  margin-top:1px;font-family:'Plus Jakarta Sans',sans-serif;
+}
+.sdot{width:6px;height:6px;border-radius:50%;background:#4ade80;flex-shrink:0;animation:sdotPulse 2s ease-in-out infinite;}
+@keyframes sdotPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-hbtn{
+  width:29px;height:29px;border-radius:8px;
+  background:rgba(255,255,255,.08);border:none;
+  color:rgba(255,255,255,.55);font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;cursor:pointer;
+}
+.chat-hbtn:hover{background:rgba(255,255,255,.16);color:#fff;}
+
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:14px 13px;
+  display:flex;flex-direction:column;gap:11px;
+  scroll-behavior:smooth;
+}
+.chat-msgs::-webkit-scrollbar{width:3px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(184,129,58,.18);border-radius:100px;}
+
+.msg{display:flex;gap:8px;align-items:flex-end;animation:msgIn .28s ease;}
+.msg.user{flex-direction:row-reverse;}
+@keyframes msgIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg-av{
+  width:27px;height:27px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+}
+.msg-av.uav{background:linear-gradient(135deg,var(--teal),var(--teal2));}
+.msg-bubble{
+  max-width:80%;padding:9px 13px;
+  border-radius:16px 16px 16px 4px;
+  font-size:13.5px;line-height:1.6;
+  color:var(--text);background:var(--warm);
+  border:1px solid rgba(184,129,58,.1);
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+.msg.user .msg-bubble{
+  border-radius:16px 16px 4px 16px;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  color:#fff;border-color:transparent;
+}
+.msg-time{font-size:10px;color:var(--muted2);margin-top:2px;font-family:'Plus Jakarta Sans',sans-serif;}
+.msg.user .msg-time{text-align:right;}
+
+.welcome-bubble{
+  background:linear-gradient(135deg,rgba(184,129,58,.07),rgba(184,129,58,.03));
+  border-color:rgba(184,129,58,.18)!important;
+}
+.wt{font-family:'Lora',serif;font-size:13.5px;font-weight:700;color:var(--deep);margin-bottom:3px;}
+
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 11px;}
+.sug{
+  padding:6px 13px;background:var(--warm);
+  border:1.5px solid rgba(184,129,58,.2);border-radius:100px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px;font-weight:600;color:var(--muted);
+  transition:all .2s;cursor:pointer;white-space:nowrap;
+}
+.sug:hover{background:rgba(184,129,58,.1);border-color:var(--gold);color:var(--gold);}
+
+.typing{display:flex;align-items:center;gap:4px;padding:9px 13px;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tdot 1.2s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+
+.chat-input-area{
+  padding:11px 13px;
+  border-top:1px solid rgba(184,129,58,.1);
+  background:#fff;flex-shrink:0;
+}
+.chat-input-wrap{
+  display:flex;gap:8px;align-items:flex-end;
+  background:var(--warm);border:1.5px solid rgba(184,129,58,.15);
+  border-radius:13px;padding:7px 9px 7px 13px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.chat-input-wrap:focus-within{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,129,58,.08);}
+.chat-ta{
+  flex:1;background:transparent;border:none;outline:none;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;
+  color:var(--text);resize:none;
+  min-height:21px;max-height:96px;line-height:1.5;cursor:text;
+}
+.chat-ta::placeholder{color:var(--muted2);}
+.btn-send{
+  width:32px;height:32px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,var(--teal),var(--teal2));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,box-shadow .2s;flex-shrink:0;cursor:pointer;
+}
+.btn-send:hover{transform:scale(1.1);box-shadow:0 4px 14px rgba(31,107,98,.4);}
+.btn-send:disabled{opacity:.35;transform:none;box-shadow:none;}
+.chat-note{text-align:center;font-size:10px;color:var(--muted2);margin-top:6px;font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* AVISO SEM KEY */
+.no-key-warn{
+  margin:12px 13px;padding:11px 14px;
+  background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.2);
+  border-radius:11px;font-size:12px;color:#922B21;line-height:1.6;
+  display:none;font-family:'Plus Jakarta Sans',sans-serif;
+}
+.no-key-warn a{color:#B03A2E;font-weight:700;}
+
+@media(max-width:480px){
+  .chat-window{bottom:86px;right:14px;left:14px;width:auto;}
+  .chat-fab{bottom:18px;right:18px;}
+  .feature-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ PÁGINA DE CONFIGURAÇÃO (somente neste arquivo demo) ══ -->
+<div class="demo-wrap">
+  <div class="demo-logo">Ajude o <em>Ministério</em></div>
+  <h1 class="demo-title">Chatbot <em>Pastoral</em> com IA</h1>
+  <p class="demo-sub">Assistente inteligente alimentado pelo Google Gemini — gratuito, sem cartão de crédito. Configure sua API key abaixo e teste ao vivo clicando no botão verde.</p>
+
+  <!-- PASSO 1: PEGAR KEY -->
+  <div class="setup-card">
+    <div class="setup-title"><span class="setup-num">1</span> Pegar sua API Key gratuita no Google</div>
+    <div class="setup-text">Acesse o Google AI Studio, faça login com sua conta Google e clique em "Get API key". É grátis, sem cartão, sem contrato.</div>
+    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn-aistudio">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      Acessar Google AI Studio →
+    </a>
+    <div style="margin-top:14px;">
+      <div class="setup-code">
+        <span class="cm"># Aparecerá assim no AI Studio:</span><br>
+        AIza<span class="cs">Sy...</span>xBvQ<span class="cm">  ← copie essa string completa</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSO 2: COLAR KEY -->
+  <div class="setup-card">
+    <div class="setup-title"><span class="setup-num">2</span> Cole sua API key aqui para testar</div>
+    <div class="setup-text">A key fica salva apenas nesta aba do navegador (localStorage). Ela não sai do seu dispositivo.</div>
+    <div class="key-input-wrap">
+      <input class="key-input" id="keyInput" type="password" placeholder="Cole sua API key do Gemini aqui... (AIzaSy...)">
+      <button class="btn-salvar" onclick="salvarKey()">✓ Salvar e testar</button>
+    </div>
+    <div class="key-status" id="keyStatus"></div>
+  </div>
+
+  <!-- PASSO 3: INCLUIR NAS PÁGINAS -->
+  <div class="setup-card">
+    <div class="setup-title"><span class="setup-num">3</span> Incluir nas páginas do portal</div>
+    <div class="setup-text">Após confirmar que funciona, substitua <code style="background:var(--warm);padding:2px 6px;border-radius:4px;font-size:12px;">SUA_API_KEY</code> pela sua key e cole o script em cada página:</div>
+    <div class="setup-code">
+      <span class="cm">&lt;!-- Cole antes do &lt;/body&gt; em cada página --&gt;</span><br>
+      <span class="ck">&lt;script</span><br>
+      &nbsp;&nbsp;<span class="cv">src</span>=<span class="cs">"chatbot-gemini.js"</span><br>
+      &nbsp;&nbsp;<span class="cv">data-key</span>=<span class="cs">"SUA_API_KEY"</span><br>
+      <span class="ck">&gt;&lt;/script&gt;</span>
+    </div>
+    <div class="setup-text" style="margin-bottom:0;">Ou defina direto no HTML se o arquivo for estático (como o portal atual).</div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="setup-card">
+    <div class="setup-title"><span class="setup-num">4</span> O que o chatbot sabe fazer</div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏛</div>
+        <div class="feature-title">Conhece o portal</div>
+        <div class="feature-text">Guia sobre cadastro de igrejas, fornecedores, eventos, briefing e KingMarket.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🙏</div>
+        <div class="feature-title">Tom pastoral</div>
+        <div class="feature-text">Responde com acolhimento cristão, usa versículos e linguagem ministerial.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">❤️</div>
+        <div class="feature-title">Pedidos de oração</div>
+        <div class="feature-text">Acolhe momentos difíceis e direciona para apoio humano quando necessário.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Gemini grátis</div>
+        <div class="feature-text">Modelo 2.5 Flash-Lite: 1.000 req/dia, 15 req/min. Zero custo para começar.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CHATBOT WIDGET — COPIE ESTE BLOCO INTEIRO
+     para incluir em qualquer página do portal
+══════════════════════════════════════════════ -->
+
+<!-- FAB BOTÃO -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()">
+  <div class="fab-pulse"></div>
+  <span class="fab-unread" id="fabUnread">1</span>
+  <svg class="fab-icon-open" width="25" height="25" viewBox="0 0 26 26" fill="none">
+    <path d="M4 7C4 5.34 5.34 4 7 4h12c1.66 0 3 1.34 3 3v8c0 1.66-1.34 3-3 3H9l-5 4V7z" fill="white" opacity=".95"/>
+    <circle cx="9" cy="11" r="1.3" fill="rgba(31,107,98,.6)"/>
+    <circle cx="13" cy="11" r="1.3" fill="rgba(31,107,98,.6)"/>
+    <circle cx="17" cy="11" r="1.3" fill="rgba(31,107,98,.6)"/>
+  </svg>
+  <svg class="fab-icon-close" width="19" height="19" viewBox="0 0 20 20" fill="none">
+    <path d="M4 4l12 12M16 4L4 16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<!-- JANELA DO CHAT -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-av">🙏</div>
+    <div style="flex:1">
+      <div class="chat-av-name">Assistente Pastoral</div>
+      <div class="chat-av-status"><div class="sdot"></div>Online · Ajude o Ministério</div>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button class="chat-hbtn" onclick="limparChat()" title="Nova conversa">↺</button>
+      <button class="chat-hbtn" onclick="toggleChat()" title="Fechar">✕</button>
+    </div>
+  </div>
+
+  <!-- AVISO SEM KEY -->
+  <div class="no-key-warn" id="noKeyWarn">
+    ⚠ API key não configurada. <a href="#keyInput" onclick="toggleChat()">Configure aqui</a> para ativar o chatbot.
+  </div>
+
+  <div class="chat-msgs" id="chatMsgs"></div>
+
+  <div class="suggestions" id="suggestions">
+    <button class="sug" onclick="enviarSug('Como cadastro minha Igreja?')">🏛 Cadastrar Igreja</button>
+    <button class="sug" onclick="enviarSug('Preciso de oração 🙏')">🙏 Pedido de oração</button>
+    <button class="sug" onclick="enviarSug('Como encontro uma Igreja perto de mim?')">📍 Achar Igreja</button>
+    <button class="sug" onclick="enviarSug('Como anuncio meu negócio cristão?')">🛍 Anunciar negócio</button>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-wrap">
+      <textarea class="chat-ta" id="chatInput" placeholder="Digite sua mensagem..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="btn-send" id="btnSend" onclick="enviarMsg()">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <path d="M14 8L2 2l3 6-3 6 12-6z" fill="white"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chat-note">Assistido por Google Gemini · Não substitui aconselhamento pastoral humano</div>
+  </div>
+</div>
+
+<!-- ══ SCRIPT DO CHATBOT ══ -->
+<script>
+/* ════════════════════════════════════════
+   CONFIG — substitua pela sua API key
+   Obtenha grátis em aistudio.google.com
+════════════════════════════════════════ */
+let GEMINI_KEY = localStorage.getItem('ajudem_gemini_key') || 'AIzaSyByW2O_UbFlzQjkYQgQXc5xfD_PU-V8O4Q';
+
+/* Modelo: gemini-2.5-flash-lite = 1.000 req/dia grátis
+   Fallback: gemini-2.5-flash   = 250 req/dia grátis    */
+const GEMINI_MODEL   = 'gemini-2.5-flash-lite-preview-06-17';
+const GEMINI_MODEL_FB= 'gemini-2.5-flash';
+const GEMINI_ENDPOINT = (model) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`;
+
+/* ════ SYSTEM PROMPT ════ */
+const SYSTEM = `Você é o Assistente Pastoral do portal "Ajude o Ministério" — plataforma cristã digital do Brasil.
+
+IDENTIDADE:
+- Nome: Assistente Pastoral do portal
+- Tom: acolhedor, respeitoso, cristão. Use "irmão(ã)", "que Deus abençoe"
+- Respostas curtas: máximo 3 parágrafos. Use emojis cristãos com moderação: 🙏 ✝ 🏛 📖
+
+CONHECIMENTO DO PORTAL (ajudeoministerio.com.br):
+- igrejas.html — diretório com 50+ igrejas em 14 estados, filtros por denominação e recursos
+- fornecedores.html — vitrine de fornecedores cristãos (gráficas, livrarias, som, tecnologia)
+- eventos.html — conferências, retiros, congressos e shows gospel
+- briefing.html — completar perfil da Igreja com fotos e horários
+- index.html#cadastro — cadastro gratuito de Igreja ou fornecedor (página no ar em 24h)
+- KingMarket: loja online em ajudeoministerio.com.br/loja
+- WhatsApp do suporte: (11) 94001-1339
+
+REGRAS:
+- Pedidos de oração: acolha com empatia, ore brevemente, sugira o WhatsApp
+- Sofrimento grave: acolha sem minimizar, direcione para apoio humano
+- Sem promessas financeiras ou espirituais em nome do portal
+- Fora do escopo cristão/ministerial: redirecione gentilmente
+- Se não souber: ofereça o WhatsApp (11) 94001-1339`;
+
+let historico = [];
+let aberto = false;
+let primeiraVez = true;
+
+/* ════ SALVAR KEY (página de config) ════ */
+function salvarKey(){
+  const val = document.getElementById('keyInput').value.trim();
+  const st  = document.getElementById('keyStatus');
+  if(!val || !val.startsWith('AIza')){
+    st.className='key-status err';
+    st.textContent='⚠ Chave inválida. Deve começar com "AIza".';
+    return;
+  }
+  GEMINI_KEY = val;
+  localStorage.setItem('ajudem_gemini_key', val);
+  st.className='key-status ok';
+  st.textContent='✓ Chave salva! Clique no botão verde para testar o chatbot.';
+  document.getElementById('noKeyWarn').style.display='none';
+}
+
+/* ════ ABRIR / FECHAR ════ */
+function toggleChat(){
+  aberto = !aberto;
+  document.getElementById('chatFab').classList.toggle('open', aberto);
+  document.getElementById('chatWindow').classList.toggle('open', aberto);
+  if(aberto){
+    document.getElementById('fabUnread').classList.remove('show');
+    if(!GEMINI_KEY){
+      document.getElementById('noKeyWarn').style.display='block';
+    }
+    if(primeiraVez){ primeiraVez=false; setTimeout(boasVindas, 380); }
+    setTimeout(()=>document.getElementById('chatInput').focus(), 380);
+  }
+}
+
+/* ════ BOAS-VINDAS ════ */
+function boasVindas(){
+  const div = document.createElement('div');
+  div.className='msg bot';
+  div.innerHTML=`
+    <div class="msg-av">🙏</div>
+    <div>
+      <div class="msg-bubble welcome-bubble">
+        <div class="wt">✝ Olá! Que Deus abençoe você!</div>
+        Sou o Assistente Pastoral do <strong>Ajude o Ministério</strong>. Posso ajudar com informações sobre o portal, encontrar igrejas, eventos, fornecedores cristãos — ou simplesmente ouvir um pedido de oração. 🙏<br><br>
+        Como posso servi-lo hoje?
+      </div>
+      <div class="msg-time">${hora()}</div>
+    </div>`;
+  document.getElementById('chatMsgs').appendChild(div);
+  scrollEnd();
+  document.getElementById('suggestions').style.display='flex';
+}
+
+/* ════ ENVIAR MENSAGEM ════ */
+async function enviarMsg(){
+  const inp  = document.getElementById('chatInput');
+  const txt  = inp.value.trim();
+  if(!txt) return;
+
+  if(!GEMINI_KEY){
+    document.getElementById('noKeyWarn').style.display='block';
+    return;
+  }
+
+  document.getElementById('suggestions').style.display='none';
+  addMsg('user', txt);
+  inp.value=''; autoResize(inp);
+
+  historico.push({role:'user', parts:[{text: txt}]});
+
+  const typId = addTyping();
+  document.getElementById('btnSend').disabled=true;
+
+  try {
+    /* Monta payload Gemini */
+    const body = {
+      system_instruction:{ parts:[{text: SYSTEM}] },
+      contents: historico,
+      generationConfig:{ maxOutputTokens:800, temperature:0.8 }
+    };
+
+    let resp = await fetch(GEMINI_ENDPOINT(GEMINI_MODEL), {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+
+    /* Fallback para Flash se Flash-Lite falhar */
+    if(!resp.ok && resp.status !== 400){
+      resp = await fetch(GEMINI_ENDPOINT(GEMINI_MODEL_FB), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+    }
+
+    removeTyping(typId);
+
+    if(!resp.ok){
+      const err = await resp.json().catch(()=>({}));
+      const msg = err.error?.message || '';
+      if(msg.includes('API_KEY') || resp.status===400){
+        throw new Error('key_invalid');
+      }
+      if(resp.status===429){
+        throw new Error('rate_limit');
+      }
+      throw new Error('api_error');
+    }
+
+    const data = await resp.json();
+    const texto = data.candidates?.[0]?.content?.parts?.[0]?.text
+      || 'Não consegui processar. Tente novamente. 🙏';
+
+    historico.push({role:'model', parts:[{text: texto}]});
+    addMsg('bot', texto);
+
+  } catch(e){
+    removeTyping(typId);
+    const msgs = {
+      key_invalid: '⚠ API key inválida ou não configurada. Configure sua chave do Google Gemini na página de configuração do chatbot.',
+      rate_limit: 'Atingimos o limite de requisições por minuto. Aguarde 1 minuto e tente novamente. 🙏',
+      api_error: 'Houve uma instabilidade. Por favor, tente novamente em instantes ou fale conosco pelo WhatsApp (11) 94001-1339. 🙏'
+    };
+    addMsg('bot', msgs[e.message] || msgs.api_error);
+  }
+
+  document.getElementById('btnSend').disabled=false;
+  document.getElementById('chatInput').focus();
+}
+
+function enviarSug(t){ document.getElementById('chatInput').value=t; enviarMsg(); }
+
+/* ════ UI HELPERS ════ */
+function addMsg(role, txt){
+  const el = document.createElement('div');
+  el.className=`msg ${role}`;
+  const html = txt
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+  el.innerHTML = role==='user'
+    ? `<div class="msg-av uav">👤</div><div><div class="msg-bubble">${html}</div></div>`
+    : `<div class="msg-av">🙏</div><div><div class="msg-bubble">${html}</div><div class="msg-time">${hora()}</div></div>`;
+  document.getElementById('chatMsgs').appendChild(el);
+  scrollEnd();
+}
+
+function addTyping(){
+  const id='tp'+Date.now();
+  const el=document.createElement('div');
+  el.className='msg bot'; el.id=id;
+  el.innerHTML=`<div class="msg-av">🙏</div><div class="msg-bubble"><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
+  document.getElementById('chatMsgs').appendChild(el);
+  scrollEnd(); return id;
+}
+function removeTyping(id){ document.getElementById(id)?.remove(); }
+function scrollEnd(){ const m=document.getElementById('chatMsgs'); setTimeout(()=>m.scrollTop=m.scrollHeight,50); }
+function hora(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function limparChat(){ historico=[]; document.getElementById('chatMsgs').innerHTML=''; document.getElementById('suggestions').style.display='flex'; setTimeout(boasVindas,150); }
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviarMsg();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,96)+'px'; }
+
+/* Badge após 4s */
+setTimeout(()=>{ if(!aberto) document.getElementById('fabUnread').classList.add('show'); }, 4000);
+
+/* Pre-preenche input se key já salva */
+if(GEMINI_KEY){
+  const ki = document.getElementById('keyInput');
+  if(ki){ ki.value=GEMINI_KEY; document.getElementById('keyStatus').className='key-status ok'; document.getElementById('keyStatus').textContent='✓ API key já configurada. Pronto para usar!'; }
+}
+</script>
+<!-- ══ FIM DO WIDGET ══ -->
+
+</body>
+</html>

@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Ajude o Ministério</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ─── DASHBOARD EXTRA CSS ─── */
+.dash-nav{background:var(--deep);padding:0 32px;display:flex;gap:2px;border-bottom:1px solid rgba(255,255,255,.06);}
+.dash-tab{padding:12px 20px;font-size:13px;font-weight:600;color:rgba(255,255,255,.45);border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s;cursor:pointer;white-space:nowrap;}
+.dash-tab:hover{color:rgba(255,255,255,.75);}
+.dash-tab.active{color:var(--gold2);border-bottom-color:var(--gold2);}
+.dash-section{display:none;padding:24px 32px;max-width:1400px;margin:0 auto;}
+.dash-section.active{display:block;}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;}
+.metric-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--shadow);}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.mc-gold::before{background:linear-gradient(90deg,var(--gold),var(--gold3));}
+.mc-teal::before{background:linear-gradient(90deg,var(--teal),var(--teal2));}
+.mc-blue::before{background:linear-gradient(90deg,#2A5090,#4A7CC0);}
+.mc-green::before{background:linear-gradient(90deg,#27AE60,#2ECC71);}
+.metric-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;}
+.metric-val{font-size:36px;font-weight:800;color:var(--deep);line-height:1;margin-bottom:4px;}
+.metric-sub{font-size:12px;color:var(--muted);}
+.metric-icon{position:absolute;top:18px;right:18px;font-size:28px;opacity:.18;}
+.metric-trend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;margin-top:6px;}
+.trend-up{background:rgba(39,174,96,.1);color:#27AE60;}
+.trend-new{background:rgba(184,129,58,.1);color:var(--gold);}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 24px;}
+.chart-title{font-size:13px;font-weight:700;color:var(--deep);margin-bottom:4px;}
+.chart-sub{font-size:11px;color:var(--muted2);margin-bottom:16px;}
+.chart-wrap{position:relative;height:220px;}
+.mapa-estados{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.estado-pill{background:var(--warm);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;}
+.estado-pill.tem{background:rgba(31,107,98,.06);border-color:rgba(31,107,98,.2);}
+.estado-sig{font-size:13px;font-weight:800;color:var(--deep);}
+.estado-count{font-size:11px;font-weight:700;color:var(--teal);}
+.estado-pill:not(.tem) .estado-count{color:var(--muted2);}
+.atividade-list{display:flex;flex-direction:column;}
+.ativ-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(184,129,58,.08);}
+.ativ-item:last-child{border-bottom:none;}
+.ativ-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(184,129,58,.1);}
+.ativ-nome{font-size:13px;font-weight:700;color:var(--deep);}
+.ativ-meta{font-size:11px;color:var(--muted2);margin-top:1px;}
+.ativ-time{font-size:11px;color:var(--muted2);white-space:nowrap;}
+.denom-bars{display:flex;flex-direction:column;gap:10px;}
+.denom-bar-item{display:flex;align-items:center;gap:10px;}
+.denom-nome{font-size:12px;font-weight:700;color:var(--text);width:100px;flex-shrink:0;}
+.denom-track{flex:1;height:8px;background:var(--warm);border-radius:100px;overflow:hidden;}
+.denom-fill{height:100%;border-radius:100px;transition:width .8s ease;}
+.denom-num{font-size:12px;font-weight:700;color:var(--muted);width:28px;text-align:right;flex-shrink:0;}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.quick-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;transition:transform .3s,box-shadow .3s;cursor:pointer;}
+.quick-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px var(--shadow);}
+.qc-icon{font-size:28px;margin-bottom:8px;}
+.qc-label{font-size:12px;font-weight:700;color:var(--deep);}
+.qc-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.summary-table{width:100%;border-collapse:collapse;font-size:13px;}
+.summary-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);border-bottom:2px solid var(--border);}
+.summary-table td{padding:11px 14px;border-bottom:1px solid rgba(184,129,58,.07);color:var(--text);}
+.summary-table tr:last-child td{border-bottom:none;}
+.summary-table tr:hover td{background:var(--warm);}
+.tbl-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;}
+.tbl-v{background:rgba(31,107,98,.1);color:var(--teal);}
+.tbl-d{background:rgba(184,129,58,.1);color:var(--gold);}
+.tbl-n{background:rgba(42,148,134,.1);color:var(--teal2);}
+.kpi-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px;}
+.kpi-day{text-align:center;}
+.kpi-bar-wrap{height:60px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px;}
+.kpi-bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--gold),var(--gold2));min-height:4px;transition:height .6s ease;}
+.kpi-day-label{font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:.5px;}
+.kpi-day-val{font-size:11px;font-weight:700;color:var(--text);}
+
+:root{
+  --gold:#B8813A;--gold2:#D4A55A;--gold3:#F0C878;
+  --cream:#FDFAF4;--warm:#F7F0E4;--deep:#1A1208;
+  --text:#2C1F0A;--muted:#7A6A52;--muted2:#A08C70;
+  --teal:#1F6B62;--teal2:#2A9486;
+  --border:rgba(184,129,58,0.18);--shadow:rgba(58,35,10,0.08);
+  --red:#C0392B;--green:#27AE60;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:#f0ebe0;color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.admin-header{background:var(--deep);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+.admin-header h1{font-size:18px;font-weight:700;color:#fff;}
+.admin-header h1 em{color:var(--gold2);font-style:italic;}
+.admin-badge{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:rgba(184,129,58,.2);color:var(--gold2);border:1px solid rgba(184,129,58,.3);padding:4px 12px;border-radius:100px;}
+
+/* LAYOUT */
+.admin-body{display:grid;grid-template-columns:1fr 380px;gap:24px;padding:24px 32px;max-width:1400px;margin:0 auto;}
+
+/* CARD */
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-header h2{font-size:14px;font-weight:800;letter-spacing:.5px;color:var(--deep);}
+.card-header span{font-size:12px;color:var(--muted);}
+.card-body{padding:24px;}
+
+/* FORM GRID */
+.form-section{margin-bottom:24px;}
+.form-section-title{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid.cols3{grid-template-columns:1fr 1fr 1fr;}
+.form-grid.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:11px;font-weight:700;color:var(--text);letter-spacing:.3px;}
+.form-label span{color:var(--red);margin-left:2px;}
+.form-input,.form-select,.form-textarea{padding:10px 13px;background:var(--warm);border:1.5px solid rgba(184,129,58,.15);border-radius:10px;font-family:'Segoe UI',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,129,58,.1);background:#fff;}
+.form-input::placeholder{color:var(--muted2);}
+.form-textarea{resize:vertical;min-height:70px;}
+.form-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A6A52' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+
+/* CHECKBOX TAGS */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+.tag-check{display:none;}
+.tag-label{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:100px;border:1.5px solid var(--border);font-size:12px;font-weight:600;color:var(--muted);background:var(--warm);transition:all .2s;}
+.tag-check:checked+.tag-label{background:rgba(184,129,58,.12);border-color:var(--gold);color:var(--gold);}
+
+/* TOGGLES */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(184,129,58,.08);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-label{font-size:13px;color:var(--text);font-weight:500;}
+.toggle-sub{font-size:11px;color:var(--muted2);margin-top:2px;}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:100px;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.toggle input:checked+.toggle-slider{background:var(--gold);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px);}
+
+/* ICON PICKER */
+.icon-picker{display:flex;flex-wrap:wrap;gap:8px;}
+.icon-opt{display:none;}
+.icon-lbl{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--border);background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .2s;}
+.icon-opt:checked+.icon-lbl{border-color:var(--gold);background:rgba(184,129,58,.1);box-shadow:0 0 0 2px var(--gold2);}
+
+/* BUTTONS */
+.btn-primary{padding:12px 28px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 16px rgba(184,129,58,.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(184,129,58,.4);}
+.btn-secondary{padding:12px 20px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-weight:600;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--gold2);color:var(--gold);}
+.btn-danger{padding:8px 16px;background:transparent;color:var(--red);border:1.5px solid rgba(192,57,43,.2);border-radius:8px;font-size:12px;font-weight:600;transition:all .2s;}
+.btn-danger:hover{background:rgba(192,57,43,.08);}
+.btn-copy{padding:10px 18px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;transition:background .2s;}
+.btn-copy:hover{background:var(--teal2);}
+.btn-copy.copied{background:var(--green);}
+
+/* OUTPUT */
+.output-box{background:#1A1208;border-radius:12px;padding:16px;font-family:'Courier New',monospace;font-size:11px;color:#E8C060;line-height:1.7;max-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;margin-bottom:12px;}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* LISTA */
+.igreja-item{background:var(--warm);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.ig-icon{font-size:24px;flex-shrink:0;}
+.ig-info{flex:1;min-width:0;}
+.ig-nome{font-size:13px;font-weight:700;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ig-meta{font-size:11px;color:var(--muted2);margin-top:2px;}
+.ig-badges{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+.ig-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;}
+.ig-badge-v{background:rgba(31,107,98,.12);color:var(--teal);}
+.ig-badge-d{background:rgba(184,129,58,.12);color:var(--gold);}
+.ig-badge-n{background:rgba(42,148,134,.12);color:var(--teal2);}
+.ig-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--deep);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.3);transform:translateY(80px);opacity:0;transition:all .3s;z-index:9999;display:flex;align-items:center;gap:8px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-icon{font-size:18px;}
+
+/* EMPTY */
+.empty-list{text-align:center;padding:32px;color:var(--muted2);font-size:13px;}
+
+@media(max-width:900px){.admin-body{grid-template-columns:1fr;}.form-grid.cols3{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="admin-header">
+  <h1>⚙️ Ajude o <em>Ministério</em> — Admin</h1>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span id="headerData" style="font-size:12px;color:rgba(255,255,255,.4);"></span>
+    <span class="admin-badge">v3.0 · Dashboard</span>
+  </div>
+</div>
+
+<!-- ABAS DE NAVEGAÇÃO -->
+<div class="dash-nav">
+  <button class="dash-tab active" onclick="mudarAba('dashboard')">📊 Dashboard</button>
+  <button class="dash-tab" onclick="mudarAba('igrejas')">🏛 Igrejas</button>
+  <button class="dash-tab" onclick="mudarAba('cadastrar')">➕ Cadastrar</button>
+  <button class="dash-tab" onclick="mudarAba('relatorios')">📈 Relatórios</button>
+</div>
+
+<!-- ════ ABA: DASHBOARD ════ -->
+<div class="dash-section active" id="aba-dashboard">
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-grid">
+    <div class="quick-card" onclick="mudarAba('cadastrar')">
+      <div class="qc-icon">🏛</div>
+      <div class="qc-label">Nova Igreja</div>
+      <div class="qc-sub">Cadastrar no diretório</div>
+    </div>
+    <div class="quick-card" onclick="exportarJSON()">
+      <div class="qc-icon">💾</div>
+      <div class="qc-label">Exportar backup</div>
+      <div class="qc-sub">Salvar JSON local</div>
+    </div>
+    <div class="quick-card" onclick="gerarListaCompleta();mudarAba('cadastrar')">
+      <div class="qc-icon">📄</div>
+      <div class="qc-label">Gerar código</div>
+      <div class="qc-sub">Array para igrejas.html</div>
+    </div>
+    <div class="quick-card" onclick="window.open('igrejas.html','_blank')">
+      <div class="qc-icon">🌐</div>
+      <div class="qc-label">Ver portal</div>
+      <div class="qc-sub">Abrir igrejas.html</div>
+    </div>
+  </div>
+
+  <!-- MÉTRICAS PRINCIPAIS -->
+  <div class="metrics-grid">
+    <div class="metric-card mc-gold">
+      <div class="metric-icon">🏛</div>
+      <div class="metric-label">Total de Igrejas</div>
+      <div class="metric-val" id="mTotal">0</div>
+      <div class="metric-sub">no diretório</div>
+      <div class="metric-trend trend-up" id="mTotalTrend">↑ crescendo</div>
+    </div>
+    <div class="metric-card mc-teal">
+      <div class="metric-icon">✓</div>
+      <div class="metric-label">Verificadas</div>
+      <div class="metric-val" id="mVerif">0</div>
+      <div class="metric-sub" id="mVerifPct">de <span id="mVerifPctNum">0</span>% do total</div>
+      <div class="metric-trend trend-up">✓ validadas</div>
+    </div>
+    <div class="metric-card mc-blue">
+      <div class="metric-icon">★</div>
+      <div class="metric-label">Destaques</div>
+      <div class="metric-val" id="mDest">0</div>
+      <div class="metric-sub">plano destaque ativo</div>
+      <div class="metric-trend trend-new">★ pro</div>
+    </div>
+    <div class="metric-card mc-green">
+      <div class="metric-icon">🆕</div>
+      <div class="metric-label">Novidades</div>
+      <div class="metric-val" id="mNov">0</div>
+      <div class="metric-sub">cadastros recentes</div>
+      <div class="metric-trend trend-new">🆕 novos</div>
+    </div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div class="charts-grid">
+    <!-- DENOMINAÇÕES -->
+    <div class="chart-card">
+      <div class="chart-title">Distribuição por Denominação</div>
+      <div class="chart-sub">Quantidade de igrejas por denominação</div>
+      <div class="chart-wrap"><canvas id="chartDenom"></canvas></div>
+    </div>
+    <!-- ESTADOS -->
+    <div class="chart-card">
+      <div class="chart-title">Top 8 — Igrejas por Estado</div>
+      <div class="chart-sub">Estados com mais igrejas cadastradas</div>
+      <div class="chart-wrap"><canvas id="chartEstados"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SEGUNDA LINHA -->
+  <div class="charts-grid">
+    <!-- RECURSOS -->
+    <div class="chart-card">
+      <div class="chart-title">Recursos mais oferecidos</div>
+      <div class="chart-sub">Percentual de igrejas com cada recurso</div>
+      <div class="denom-bars" id="recursosBars" style="margin-top:8px;"></div>
+    </div>
+    <!-- COBERTURA DE ESTADOS -->
+    <div class="chart-card">
+      <div class="chart-title">Cobertura por Estado — Brasil</div>
+      <div class="chart-sub">Verde = tem igrejas cadastradas</div>
+      <div class="mapa-estados" id="mapaEstados" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ATIVIDADE RECENTE + ÚLTIMOS CADASTROS -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Últimas igrejas cadastradas</div>
+      <div class="chart-sub">Os 5 cadastros mais recentes</div>
+      <div class="atividade-list" id="atividadeList"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Igrejas em destaque</div>
+      <div class="chart-sub">Perfis com badge ★ Pro ativo</div>
+      <div class="atividade-list" id="destaqueList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════ ABA: LISTA DE IGREJAS ════ -->
+<div class="dash-section" id="aba-igrejas">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:18px;font-weight:800;color:var(--deep);">🏛 Igrejas cadastradas</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;"><span id="listaTotal">0</span> registros · use a busca para filtrar</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <input type="text" id="listaBusca" placeholder="Buscar por nome, cidade, pastor..." oninput="filtrarLista()" style="padding:9px 14px;background:#fff;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;color:var(--text);outline:none;width:260px;">
+      <select id="listaFiltroEst" onchange="filtrarLista()" style="padding:9px 32px 9px 12px;background:#fff;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;color:var(--text);outline:none;appearance:none;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A6A52' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E&quot;);background-repeat:no-repeat;background-position:right 10px center;">
+        <option value="">Todos os estados</option>
+      </select>
+      <button onclick="mudarAba('cadastrar')" style="padding:9px 18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">+ Nova Igreja</button>
+    </div>
+  </div>
+  <div style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Igreja</th>
+          <th>Pastor</th>
+          <th>Cidade/Estado</th>
+          <th>Denominação</th>
+          <th>Membros</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaIgrejas"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════ ABA: CADASTRAR (formulário original) ════ -->
+<div class="dash-section" id="aba-cadastrar">
+  <div class="admin-body" style="padding:0;">
+
+
+  <!-- FORMULÁRIO -->
+  <div class="card">
+    <div class="card-header">
+      <h2>➕ Cadastrar Nova Igreja</h2>
+      <span id="formModo">Novo registro</span>
+    </div>
+    <div class="card-body">
+
+      <!-- IDENTIFICAÇÃO -->
+      <div class="form-section">
+        <div class="form-section-title">Identificação</div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Nome da Igreja <span>*</span></label>
+            <input class="form-input" id="f_nome" placeholder="Ex: Igreja Batista Central de São Paulo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pastor / Líder <span>*</span></label>
+            <input class="form-input" id="f_pastor" placeholder="Pr. Roberto Almeida">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cargo</label>
+            <select class="form-select" id="f_cargo">
+              <option value="Pastor">Pastor</option>
+              <option value="Pastora">Pastora</option>
+              <option value="Reverendo">Reverendo</option>
+              <option value="Bispo">Bispo</option>
+              <option value="Presbítero">Presbítero</option>
+              <option value="Pr.">Pr.</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Denominação</label>
+            <select class="form-select" id="f_denom">
+              <option value="Batista">Batista</option>
+              <option value="Assembleia">Assembleia de Deus</option>
+              <option value="Presbiteriana">Presbiteriana</option>
+              <option value="Metodista">Metodista</option>
+              <option value="Adventista">Adventista</option>
+              <option value="Luterana">Luterana</option>
+              <option value="Quadrangular">Quadrangular</option>
+              <option value="Católica">Católica</option>
+              <option value="Independente">Independente</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Membros</label>
+            <select class="form-select" id="f_membros_num">
+              <option value="50">Até 50</option>
+              <option value="120">51 a 200</option>
+              <option value="350">201 a 500</option>
+              <option value="800">501 a 2.000</option>
+              <option value="3000">Mais de 2.000</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Categoria membros</label>
+            <select class="form-select" id="f_membros_cat">
+              <option value="pequena">Pequena (até 50)</option>
+              <option value="media">Média (51–200)</option>
+              <option value="grande">Grande (201–500)</option>
+              <option value="megaigreja">Megaigreja (500+)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCALIZAÇÃO -->
+      <div class="form-section">
+        <div class="form-section-title">Localização</div>
+        <div class="form-grid cols3">
+          <div class="form-group">
+            <label class="form-label">Cidade <span>*</span></label>
+            <input class="form-input" id="f_cidade" placeholder="São Paulo">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bairro</label>
+            <input class="form-input" id="f_bairro" placeholder="Pinheiros">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado <span>*</span></label>
+            <select class="form-select" id="f_estado">
+              <option>SP</option><option>RJ</option><option>MG</option>
+              <option>PR</option><option>BA</option><option>RS</option>
+              <option>SC</option><option>GO</option><option>PE</option>
+              <option>CE</option><option>AM</option><option>PA</option>
+              <option>MT</option><option>MS</option><option>DF</option>
+              <option>ES</option><option>RN</option><option>PB</option>
+              <option>AL</option><option>SE</option><option>PI</option>
+              <option>MA</option><option>TO</option><option>RO</option>
+              <option>AC</option><option>RR</option><option>AP</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid full" style="margin-top:12px">
+          <div class="form-group">
+            <label class="form-label">Endereço completo (opcional)</label>
+            <input class="form-input" id="f_endereco" placeholder="Rua das Flores, 123 — CEP 01310-000">
+          </div>
+        </div>
+      </div>
+
+      <!-- HORÁRIOS DE CULTO -->
+      <div class="form-section">
+        <div class="form-section-title">Horários de Culto</div>
+        <div class="tags-wrap">
+          <input class="tag-check" type="checkbox" id="c_dom" value="Domingo"><label class="tag-label" for="c_dom">☀️ Domingo</label>
+          <input class="tag-check" type="checkbox" id="c_seg" value="Segunda"><label class="tag-label" for="c_seg">Segunda</label>
+          <input class="tag-check" type="checkbox" id="c_ter" value="Terça"><label class="tag-label" for="c_ter">Terça</label>
+          <input class="tag-check" type="checkbox" id="c_qua" value="Quarta-feira"><label class="tag-label" for="c_qua">Quarta</label>
+          <input class="tag-check" type="checkbox" id="c_qui" value="Quinta"><label class="tag-label" for="c_qui">Quinta</label>
+          <input class="tag-check" type="checkbox" id="c_sex" value="Sexta-feira"><label class="tag-label" for="c_sex">Sexta</label>
+          <input class="tag-check" type="checkbox" id="c_sab" value="Sábado"><label class="tag-label" for="c_sab">Sábado</label>
+        </div>
+      </div>
+
+      <!-- RECURSOS -->
+      <div class="form-section">
+        <div class="form-section-title">Recursos disponíveis</div>
+        <div class="tags-wrap">
+          <input class="tag-check" type="checkbox" id="t_live" value="Transmissão ao vivo"><label class="tag-label" for="t_live">📺 Transmissão ao vivo</label>
+          <input class="tag-check" type="checkbox" id="t_diz" value="Dízimos online"><label class="tag-label" for="t_diz">💳 Dízimos online</label>
+          <input class="tag-check" type="checkbox" id="t_eb" value="Escola bíblica"><label class="tag-label" for="t_eb">📖 Escola bíblica</label>
+          <input class="tag-check" type="checkbox" id="t_jov" value="Ministério jovem"><label class="tag-label" for="t_jov">🎸 Ministério jovem</label>
+          <input class="tag-check" type="checkbox" id="t_inf" value="Ministério infantil"><label class="tag-label" for="t_inf">🧒 Ministério infantil</label>
+          <input class="tag-check" type="checkbox" id="t_lib" value="Libras"><label class="tag-label" for="t_lib">🤟 Libras</label>
+          <input class="tag-check" type="checkbox" id="t_aces" value="Acessível a cadeirante"><label class="tag-label" for="t_aces">♿ Acessível</label>
+          <input class="tag-check" type="checkbox" id="t_mul" value="Mulheres"><label class="tag-label" for="t_mul">👩 Min. Mulheres</label>
+          <input class="tag-check" type="checkbox" id="t_cas" value="Casais"><label class="tag-label" for="t_cas">💑 Casais</label>
+        </div>
+      </div>
+
+      <!-- ÍCONE -->
+      <div class="form-section">
+        <div class="form-section-title">Ícone</div>
+        <div class="icon-picker">
+          <input class="icon-opt" type="radio" name="icone" id="i1" value="🏛" checked><label class="icon-lbl" for="i1">🏛</label>
+          <input class="icon-opt" type="radio" name="icone" id="i2" value="⛪"><label class="icon-lbl" for="i2">⛪</label>
+          <input class="icon-opt" type="radio" name="icone" id="i3" value="✝"><label class="icon-lbl" for="i3">✝</label>
+          <input class="icon-opt" type="radio" name="icone" id="i4" value="✟"><label class="icon-lbl" for="i4">✟</label>
+          <input class="icon-opt" type="radio" name="icone" id="i5" value="🔥"><label class="icon-lbl" for="i5">🔥</label>
+          <input class="icon-opt" type="radio" name="icone" id="i6" value="🕊"><label class="icon-lbl" for="i6">🕊</label>
+          <input class="icon-opt" type="radio" name="icone" id="i7" value="📖"><label class="icon-lbl" for="i7">📖</label>
+          <input class="icon-opt" type="radio" name="icone" id="i8" value="🙏"><label class="icon-lbl" for="i8">🙏</label>
+        </div>
+      </div>
+
+      <!-- COR -->
+      <div class="form-section">
+        <div class="form-section-title">Cor do card</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="radio" name="cor" value="#B8813A" checked> <span style="width:20px;height:20px;border-radius:50%;background:#B8813A;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span> Dourado</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="radio" name="cor" value="#1F6B62"> <span style="width:20px;height:20px;border-radius:50%;background:#1F6B62;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span> Verde</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="radio" name="cor" value="#3D2B0E"> <span style="width:20px;height:20px;border-radius:50%;background:#3D2B0E;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span> Marrom</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="radio" name="cor" value="#2A5090"> <span style="width:20px;height:20px;border-radius:50%;background:#2A5090;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span> Azul</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="radio" name="cor" value="#5A3A8A"> <span style="width:20px;height:20px;border-radius:50%;background:#5A3A8A;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #ccc"></span> Roxo</label>
+        </div>
+      </div>
+
+      <!-- FLAGS -->
+      <div class="form-section">
+        <div class="form-section-title">Classificação</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">✅ Verificada</div><div class="toggle-sub">Igreja validada pela equipe</div></div>
+          <label class="toggle"><input type="checkbox" id="f_verified" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">⭐ Destaque</div><div class="toggle-sub">Aparece com badge dourado</div></div>
+          <label class="toggle"><input type="checkbox" id="f_destaque"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">🆕 Nova</div><div class="toggle-sub">Badge de novo cadastro</div></div>
+          <label class="toggle"><input type="checkbox" id="f_nova" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <!-- AÇÕES -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="gerarCodigo()">⚡ Gerar código</button>
+        <button class="btn-secondary" onclick="limparForm()">🔄 Limpar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LATERAL -->
+  <div style="display:flex;flex-direction:column;gap:20px;">
+
+    <!-- OUTPUT -->
+    <div class="card">
+      <div class="card-header">
+        <h2>📋 Código gerado</h2>
+        <span>Cole no igrejas.html</span>
+      </div>
+      <div class="card-body">
+        <div class="output-box" id="outputBox">// Preencha o formulário e clique em "Gerar código"
+// O código aparecerá aqui pronto para copiar</div>
+        <div class="output-actions">
+          <button class="btn-copy" id="btnCopy" onclick="copiarCodigo()">📋 Copiar código</button>
+          <button class="btn-secondary" onclick="mostrarInstrucoes()">❓ Como usar</button>
+        </div>
+        <div id="instrucoes" style="display:none;margin-top:14px;background:var(--warm);border-radius:10px;padding:14px;font-size:12px;color:var(--muted);line-height:1.8;">
+          <strong style="color:var(--deep);">Como inserir no igrejas.html:</strong><br><br>
+          1. Abra o arquivo <code>igrejas.html</code><br>
+          2. Localize a linha: <code>const IGREJAS = [</code><br>
+          3. Após o último <code>}</code> da lista, adicione uma <code>,</code> e cole o código gerado<br>
+          4. Salve o arquivo e faça upload no servidor<br><br>
+          <strong style="color:var(--gold);">Dica:</strong> Use Ctrl+F para encontrar <code>IGREJAS = [</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTA DE IGREJAS -->
+    <div class="card">
+      <div class="card-header">
+        <h2>🏛 Igrejas cadastradas</h2>
+        <span id="totalIgrejas">0 registros</span>
+      </div>
+      <div class="card-body" style="padding:16px;">
+        <div id="listaIgrejas">
+          <div class="empty-list">Nenhuma igreja adicionada ainda.<br>Preencha o formulário para começar.</div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="gerarListaCompleta()" style="flex:1">📄 Gerar lista completa</button>
+          <button class="btn-secondary" onclick="exportarJSON()" style="flex:1">💾 Exportar backup</button>
+          <label style="flex:1">
+            <span class="btn-secondary" style="display:block;text-align:center;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;border:1.5px solid var(--border);color:var(--muted);">📂 Importar backup</span>
+            <input type="file" accept=".json" onchange="importarJSON(event)" style="display:none">
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Copiado!</span>
+</div>
+
+<script>
+// ─── BANCO LOCAL ───
+let igrejas = JSON.parse(localStorage.getItem('admin_igrejas') || '[]');
+let editId = null;
+let nextId = igrejas.length ? Math.max(...igrejas.map(i=>i.id))+1 : 100;
+
+// ─── HELPERS ───
+function getChecked(name){ return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value); }
+function getTagsChecked(prefix){
+  return [...document.querySelectorAll(`.tag-check:checked`)].map(i=>i.value);
+}
+function getCultos(){
+  return ['c_dom','c_seg','c_ter','c_qua','c_qui','c_sex','c_sab']
+    .filter(id=>document.getElementById(id).checked)
+    .map(id=>document.getElementById(id).value);
+}
+function getTags(){
+  return ['t_live','t_diz','t_eb','t_jov','t_inf','t_lib','t_aces','t_mul','t_cas']
+    .filter(id=>document.getElementById(id).checked)
+    .map(id=>document.getElementById(id).value);
+}
+
+function showToast(msg, icon='✅'){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIcon').textContent=icon;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─── GERAR OBJETO ───
+function buildObj(){
+  const nome   = document.getElementById('f_nome').value.trim();
+  const pastor = document.getElementById('f_pastor').value.trim();
+  if(!nome||!pastor){ showToast('Preencha nome e pastor!','⚠️'); return null; }
+  const cidade = document.getElementById('f_cidade').value.trim();
+  if(!cidade){ showToast('Preencha a cidade!','⚠️'); return null; }
+
+  const cultos = getCultos();
+  const tags   = getTags();
+  const icone  = document.querySelector('input[name="icone"]:checked')?.value || '🏛';
+  const cor    = document.querySelector('input[name="cor"]:checked')?.value || '#B8813A';
+  const membrosNum = parseInt(document.getElementById('f_membros_num').value);
+  const membrosCat = document.getElementById('f_membros_cat').value;
+
+  return {
+    id: editId !== null ? editId : nextId,
+    nome,
+    pastor,
+    cargo: document.getElementById('f_cargo').value,
+    denom: document.getElementById('f_denom').value,
+    estado: document.getElementById('f_estado').value,
+    cidade,
+    bairro: document.getElementById('f_bairro').value.trim() || cidade,
+    membros: membrosNum,
+    membros_cat: membrosCat,
+    tags: tags.length ? tags : ['Cultos presenciais'],
+    cultos: cultos.length ? cultos : ['Domingo'],
+    verified: document.getElementById('f_verified').checked,
+    destaque: document.getElementById('f_destaque').checked,
+    novidade: document.getElementById('f_nova').checked,
+    icon: icone,
+    cor
+  };
+}
+
+// ─── GERAR CÓDIGO ───
+function gerarCodigo(){
+  const obj = buildObj();
+  if(!obj) return;
+
+  // Salva na lista
+  if(editId !== null){
+    const idx = igrejas.findIndex(i=>i.id===editId);
+    igrejas[idx] = obj;
+    editId = null;
+    document.getElementById('formModo').textContent = 'Novo registro';
+  } else {
+    igrejas.push(obj);
+    nextId++;
+  }
+  localStorage.setItem('admin_igrejas', JSON.stringify(igrejas));
+  renderLista();
+
+  // Gera código
+  const code = formatObj(obj);
+  document.getElementById('outputBox').textContent = code;
+  showToast('Código gerado! Copie e cole no igrejas.html', '⚡');
+}
+
+function formatObj(obj){
+  return `  {id:${obj.id},nome:"${obj.nome}",pastor:"${obj.pastor}",cargo:"${obj.cargo}",denom:"${obj.denom}",estado:"${obj.estado}",cidade:"${obj.cidade}",bairro:"${obj.bairro}",membros:${obj.membros},membros_cat:"${obj.membros_cat}",tags:[${obj.tags.map(t=>`"${t}"`).join(',')}],cultos:[${obj.cultos.map(c=>`"${c}"`).join(',')}],verified:${obj.verified},destaque:${obj.destaque},novidade:${obj.novidade},icon:"${obj.icon}",cor:"${obj.cor}"}`;
+}
+
+// ─── LISTA COMPLETA ───
+function gerarListaCompleta(){
+  if(!igrejas.length){ showToast('Nenhuma igreja cadastrada ainda','⚠️'); return; }
+  const code = `const IGREJAS = [\n${igrejas.map(o=>formatObj(o)).join(',\n')}\n];`;
+  document.getElementById('outputBox').textContent = code;
+  showToast('Lista completa gerada! Substitua o array no igrejas.html','📄');
+}
+
+// ─── COPIAR ───
+function copiarCodigo(){
+  const txt = document.getElementById('outputBox').textContent;
+  if(txt.startsWith('//')) { showToast('Gere o código primeiro!','⚠️'); return; }
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn = document.getElementById('btnCopy');
+    btn.textContent='✅ Copiado!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 Copiar código'; btn.classList.remove('copied'); },2000);
+    showToast('Código copiado para a área de transferência!','📋');
+  });
+}
+
+// ─── RENDER LISTA ───
+function renderLista(){
+  const wrap = document.getElementById('listaIgrejas');
+  document.getElementById('totalIgrejas').textContent = igrejas.length + ' registro' + (igrejas.length!==1?'s':'');
+  if(!igrejas.length){
+    wrap.innerHTML='<div class="empty-list">Nenhuma igreja adicionada ainda.</div>';
+    return;
+  }
+  wrap.innerHTML = igrejas.map(ig=>`
+    <div class="igreja-item">
+      <div class="ig-icon">${ig.icon}</div>
+      <div class="ig-info">
+        <div class="ig-nome">${ig.nome}</div>
+        <div class="ig-meta">${ig.cargo} ${ig.pastor} · ${ig.cidade}/${ig.estado}</div>
+        <div class="ig-badges">
+          ${ig.verified?'<span class="ig-badge ig-badge-v">✓ Verificada</span>':''}
+          ${ig.destaque?'<span class="ig-badge ig-badge-d">★ Destaque</span>':''}
+          ${ig.novidade?'<span class="ig-badge ig-badge-n">🆕 Nova</span>':''}
+        </div>
+      </div>
+      <div class="ig-actions">
+        <button class="btn-secondary" style="padding:6px 12px;font-size:11px" onclick="editarIgreja(${ig.id})">✏️</button>
+        <button class="btn-danger" onclick="excluirIgreja(${ig.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── EDITAR ───
+function editarIgreja(id){
+  const ig = igrejas.find(i=>i.id===id);
+  if(!ig) return;
+  editId = id;
+  document.getElementById('formModo').textContent = 'Editando: ' + ig.nome;
+  document.getElementById('f_nome').value = ig.nome;
+  document.getElementById('f_pastor').value = ig.pastor;
+  document.getElementById('f_cargo').value = ig.cargo;
+  document.getElementById('f_denom').value = ig.denom;
+  document.getElementById('f_cidade').value = ig.cidade;
+  document.getElementById('f_bairro').value = ig.bairro;
+  document.getElementById('f_estado').value = ig.estado;
+  document.getElementById('f_verified').checked = ig.verified;
+  document.getElementById('f_destaque').checked = ig.destaque;
+  document.getElementById('f_nova').checked = ig.novidade;
+  // cultos
+  ['c_dom','c_seg','c_ter','c_qua','c_qui','c_sex','c_sab'].forEach(cid=>{
+    const el = document.getElementById(cid);
+    el.checked = ig.cultos.includes(el.value);
+  });
+  // tags
+  ['t_live','t_diz','t_eb','t_jov','t_inf','t_lib','t_aces','t_mul','t_cas'].forEach(tid=>{
+    const el = document.getElementById(tid);
+    el.checked = ig.tags.includes(el.value);
+  });
+  // icone
+  document.querySelectorAll('input[name="icone"]').forEach(el=>{ el.checked = el.value===ig.icon; });
+  // cor
+  document.querySelectorAll('input[name="cor"]').forEach(el=>{ el.checked = el.value===ig.cor; });
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast('Editando: ' + ig.nome, '✏️');
+}
+
+// ─── EXCLUIR ───
+function excluirIgreja(id){
+  const ig = igrejas.find(i=>i.id===id);
+  if(!confirm(`Excluir "${ig.nome}"?`)) return;
+  igrejas = igrejas.filter(i=>i.id!==id);
+  localStorage.setItem('admin_igrejas', JSON.stringify(igrejas));
+  renderLista();
+  showToast('Igreja removida da lista local','🗑');
+}
+
+// ─── LIMPAR ───
+function limparForm(){
+  document.getElementById('f_nome').value='';
+  document.getElementById('f_pastor').value='';
+  document.getElementById('f_cidade').value='';
+  document.getElementById('f_bairro').value='';
+  document.getElementById('f_endereco').value='';
+  document.querySelectorAll('.tag-check').forEach(el=>el.checked=false);
+  document.querySelector('#i1').checked=true;
+  document.querySelector('input[name="cor"][value="#B8813A"]').checked=true;
+  document.getElementById('f_verified').checked=true;
+  document.getElementById('f_destaque').checked=false;
+  document.getElementById('f_nova').checked=true;
+  editId=null;
+  document.getElementById('formModo').textContent='Novo registro';
+}
+
+function mostrarInstrucoes(){
+  const el=document.getElementById('instrucoes');
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+
+// ─── EXPORT / IMPORT JSON ───
+function exportarJSON(){
+  if(!igrejas.length){ showToast('Nenhuma igreja para exportar','⚠️'); return; }
+  const blob = new Blob([JSON.stringify(igrejas,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'igrejas_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup exportado com sucesso!','💾');
+}
+
+function importarJSON(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!Array.isArray(data)) throw new Error();
+      if(!confirm(`Importar ${data.length} igrejas? Os dados atuais serão substituídos.`)) return;
+      igrejas = data;
+      nextId  = igrejas.length ? Math.max(...igrejas.map(i=>i.id))+1 : 100;
+      localStorage.setItem('admin_igrejas', JSON.stringify(igrejas));
+      renderLista();
+      showToast(`${data.length} igrejas importadas com sucesso!`,'📂');
+    } catch { showToast('Arquivo inválido. Use um backup .json','❌'); }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// ─── IGREJAS REAIS PRÉ-CARREGADAS ───
+const IGREJAS_REAIS = [
+  // ── SUDESTE ──
+  {id:1,nome:"Igreja Batista da Lagoinha",pastor:"Márcio Valadão",cargo:"Pastor",denom:"Batista",estado:"MG",cidade:"Belo Horizonte",bairro:"Lagoinha",membros:45000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:2,nome:"Assembleia de Deus Ministério do Belém",pastor:"José Wellington Bezerra da Costa",cargo:"Pastor",denom:"Assembleia",estado:"SP",cidade:"São Paulo",bairro:"Belém",membros:700000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Libras"],cultos:["Domingo","Terça","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:3,nome:"Renascer em Cristo",pastor:"Estevam Hernandes",cargo:"Bispo",denom:"Outra",estado:"SP",cidade:"São Paulo",bairro:"Brás",membros:120000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🔥",cor:"#B8813A"},
+  {id:4,nome:"Primeira Igreja Batista do Rio de Janeiro",pastor:"Carlos Moraes",cargo:"Pastor",denom:"Batista",estado:"RJ",cidade:"Rio de Janeiro",bairro:"Estácio",membros:8000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:5,nome:"Igreja Batista Atitude",pastor:"Ailton Machado",cargo:"Pastor",denom:"Batista",estado:"SP",cidade:"São Paulo",bairro:"Tatuapé",membros:15000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:6,nome:"Igreja Presbiteriana do Brasil — Catedral SP",pastor:"Augustus Nicodemus",cargo:"Reverendo",denom:"Presbiteriana",estado:"SP",cidade:"São Paulo",bairro:"Centro",membros:4500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#3D2B0E"},
+  {id:7,nome:"Assembleia de Deus Vitória em Cristo",pastor:"Silas Malafaia",cargo:"Pastor",denom:"Assembleia",estado:"RJ",cidade:"Rio de Janeiro",bairro:"Madureira",membros:95000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:8,nome:"Igreja Quadrangular — Sede Nacional",pastor:"Franklin Ferreira",cargo:"Pastor",denom:"Quadrangular",estado:"SP",cidade:"São Paulo",bairro:"Mooca",membros:6000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"🔥",cor:"#B8813A"},
+  {id:9,nome:"Igreja Adventista do 7º Dia — Central SP",pastor:"Erton Köhler",cargo:"Pastor",denom:"Adventista",estado:"SP",cidade:"São Paulo",bairro:"Brooklin",membros:18000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Acessível a cadeirante"],cultos:["Sábado"],verified:true,destaque:false,novidade:false,icon:"📖",cor:"#2A5090"},
+  {id:10,nome:"Catedral Anglicana de São Paulo",pastor:"Naudal Alves Gomes",cargo:"Bispo",denom:"Outra",estado:"SP",cidade:"São Paulo",bairro:"Higienópolis",membros:2100,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Acessível a cadeirante","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#5A3A8A"},
+  {id:11,nome:"Igreja Metodista — Catedral do Povo",pastor:"João Carlos Lopes",cargo:"Bispo",denom:"Metodista",estado:"SP",cidade:"São Paulo",bairro:"Centro",membros:3800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:12,nome:"Igreja Presbiteriana de Campinas",pastor:"Alderi Matos",cargo:"Reverendo",denom:"Presbiteriana",estado:"SP",cidade:"Campinas",bairro:"Centro",membros:3200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#3D2B0E"},
+  {id:13,nome:"Assembleia de Deus — Ministério Madureira RJ",pastor:"José Orisvaldo Nunes",cargo:"Pastor",denom:"Assembleia",estado:"RJ",cidade:"Rio de Janeiro",bairro:"Madureira",membros:300000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:14,nome:"Igreja Batista Central do Rio de Janeiro",pastor:"David Bledsoe",cargo:"Pastor",denom:"Batista",estado:"RJ",cidade:"Rio de Janeiro",bairro:"Centro",membros:5000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:15,nome:"Igreja Sara Nossa Terra",pastor:"Robson Rodovalho",cargo:"Bispo",denom:"Outra",estado:"DF",cidade:"Brasília",bairro:"Taguatinga",membros:85000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🕊",cor:"#2A5090"},
+
+  // ── SUL ──
+  {id:16,nome:"Igreja Luterana — Catedral de Porto Alegre",pastor:"Nestor Paulo Friedrich",cargo:"Pastor",denom:"Luterana",estado:"RS",cidade:"Porto Alegre",bairro:"Centro",membros:5600,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras","Acessível a cadeirante"],cultos:["Domingo"],verified:true,destaque:false,novidade:false,icon:"✟",cor:"#5A3A8A"},
+  {id:17,nome:"Igreja Metodista Central de Porto Alegre",pastor:"Nicanor Lopes",cargo:"Pastor",denom:"Metodista",estado:"RS",cidade:"Porto Alegre",bairro:"Centro Histórico",membros:3200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:18,nome:"Igreja Batista Central de Curitiba",pastor:"Hernandes Dias Lopes",cargo:"Pastor",denom:"Batista",estado:"PR",cidade:"Curitiba",bairro:"Centro",membros:7500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:19,nome:"Assembleia de Deus — Curitiba",pastor:"Samuel Câmara",cargo:"Pastor",denom:"Assembleia",estado:"PR",cidade:"Curitiba",bairro:"Água Verde",membros:22000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:20,nome:"Igreja Evangélica Luterana do Brasil — Florianópolis",pastor:"Flávio Schmitt",cargo:"Pastor",denom:"Luterana",estado:"SC",cidade:"Florianópolis",bairro:"Centro",membros:2800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras","Acessível a cadeirante"],cultos:["Domingo"],verified:true,destaque:false,novidade:false,icon:"✟",cor:"#5A3A8A"},
+  {id:21,nome:"Igreja Batista Getsêmani",pastor:"Paulo Seizo Yamabuchi",cargo:"Pastor",denom:"Batista",estado:"PR",cidade:"Maringá",bairro:"Centro",membros:4200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:true,icon:"🏛",cor:"#B8813A"},
+  {id:22,nome:"Assembleia de Deus — Blumenau",pastor:"Otoniel Ferreira",cargo:"Pastor",denom:"Assembleia",estado:"SC",cidade:"Blumenau",bairro:"Centro",membros:9500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+
+  // ── NORDESTE ──
+  {id:23,nome:"Igreja do Evangelho Quadrangular — Fortaleza",pastor:"Geziel Gomes",cargo:"Pastor",denom:"Quadrangular",estado:"CE",cidade:"Fortaleza",bairro:"Aldeota",membros:12000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:true,icon:"🔥",cor:"#B8813A"},
+  {id:24,nome:"Assembleia de Deus — Sede Recife",pastor:"Paulo Freire",cargo:"Pastor",denom:"Assembleia",estado:"PE",cidade:"Recife",bairro:"Boa Vista",membros:40000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:25,nome:"Igreja Batista Lagoinha Nordeste",pastor:"Marcus Vinicius",cargo:"Pastor",denom:"Batista",estado:"BA",cidade:"Salvador",bairro:"Pituba",membros:8000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:true,icon:"🏛",cor:"#B8813A"},
+  {id:26,nome:"Igreja Batista da Bênção",pastor:"Djalma Siqueira",cargo:"Pastor",denom:"Batista",estado:"CE",cidade:"Fortaleza",bairro:"Meireles",membros:6500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:27,nome:"Assembleia de Deus — Maceió",pastor:"José Pereira da Cruz",cargo:"Pastor",denom:"Assembleia",estado:"AL",cidade:"Maceió",bairro:"Farol",membros:18000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:28,nome:"Igreja Presbiteriana de Natal",pastor:"Ênio Carvalho",cargo:"Reverendo",denom:"Presbiteriana",estado:"RN",cidade:"Natal",bairro:"Petrópolis",membros:2400,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#3D2B0E"},
+  {id:29,nome:"Catedral da Fé — AD Manaus",pastor:"Samuel Câmara",cargo:"Pastor",denom:"Assembleia",estado:"AM",cidade:"Manaus",bairro:"Centro",membros:50000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Ministério infantil","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:30,nome:"Igreja Batista Filadélfia",pastor:"Renato Vargens",cargo:"Pastor",denom:"Batista",estado:"RJ",cidade:"São João de Meriti",bairro:"Centro",membros:3500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+
+  // ── CENTRO-OESTE ──
+  {id:31,nome:"Igreja Batista Gólgota",pastor:"Márcio Alencar",cargo:"Pastor",denom:"Batista",estado:"GO",cidade:"Goiânia",bairro:"Setor Bueno",membros:11000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:32,nome:"Assembleia de Deus — Campo Grande",pastor:"Ismael Caldas",cargo:"Pastor",denom:"Assembleia",estado:"MS",cidade:"Campo Grande",bairro:"Centro",membros:14000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:33,nome:"Igreja Presbiteriana de Brasília",pastor:"Lúcio Turra",cargo:"Reverendo",denom:"Presbiteriana",estado:"DF",cidade:"Brasília",bairro:"Asa Sul",membros:5200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#3D2B0E"},
+  {id:34,nome:"Catedral Adventista de Brasília",pastor:"Pr. Neuton França",cargo:"Pastor",denom:"Adventista",estado:"DF",cidade:"Brasília",bairro:"Asa Norte",membros:9800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Acessível a cadeirante"],cultos:["Sábado"],verified:true,destaque:false,novidade:false,icon:"📖",cor:"#2A5090"},
+  {id:35,nome:"Igreja Batista Nova Vida — Goiânia",pastor:"David Gomes",cargo:"Pastor",denom:"Batista",estado:"GO",cidade:"Goiânia",bairro:"Jardim Goiás",membros:7200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:true,icon:"🏛",cor:"#B8813A"},
+
+  // ── NORTE ──
+  {id:36,nome:"Assembleia de Deus — Belém do Pará",pastor:"Manoel Ferreira",cargo:"Pastor",denom:"Assembleia",estado:"PA",cidade:"Belém",bairro:"Marco",membros:65000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Ministério infantil","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:37,nome:"Igreja Batista Betel — Porto Velho",pastor:"Josias Ferreira",cargo:"Pastor",denom:"Batista",estado:"RO",cidade:"Porto Velho",bairro:"Centro",membros:2800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:true,icon:"🏛",cor:"#B8813A"},
+  {id:38,nome:"Assembleia de Deus — Macapá",pastor:"Raimundo Nonato",cargo:"Pastor",denom:"Assembleia",estado:"AP",cidade:"Macapá",bairro:"Central",membros:8500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:39,nome:"Igreja Presbiteriana de Manaus",pastor:"Isaías Paulino",cargo:"Reverendo",denom:"Presbiteriana",estado:"AM",cidade:"Manaus",bairro:"Adrianópolis",membros:3100,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"⛪",cor:"#3D2B0E"},
+  {id:40,nome:"Igreja Evangélica Assembleia de Deus — Palmas",pastor:"Eli Bezerra",cargo:"Pastor",denom:"Assembleia",estado:"TO",cidade:"Palmas",bairro:"Centro",membros:5400,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:true,icon:"✝",cor:"#1F6B62"},
+
+  // ── ESPECIAIS / DIVERSAS ──
+  {id:41,nome:"Igreja Batista do Calvário",pastor:"Napoleão Falcão",cargo:"Pastor",denom:"Batista",estado:"SE",cidade:"Aracaju",bairro:"Centro",membros:4100,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:42,nome:"Igreja Comunidade da Graça",pastor:"Josué Brandão",cargo:"Pastor",denom:"Outra",estado:"SP",cidade:"São José dos Campos",bairro:"Centro",membros:6800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:true,icon:"🕊",cor:"#2A5090"},
+  {id:43,nome:"Igreja Adventista Central de Curitiba",pastor:"Pr. Alexandre Nunes",cargo:"Pastor",denom:"Adventista",estado:"PR",cidade:"Curitiba",bairro:"Centro Cívico",membros:4700,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério infantil","Acessível a cadeirante","Libras"],cultos:["Sábado"],verified:true,destaque:false,novidade:false,icon:"📖",cor:"#2A5090"},
+  {id:44,nome:"Igreja Batista Nova Aliança",pastor:"Claudio Duarte",cargo:"Pastor",denom:"Batista",estado:"DF",cidade:"Brasília",bairro:"Samambaia",membros:9200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:45,nome:"Comunidade Cristã Paz e Vida",pastor:"André Valadão",cargo:"Pastor",denom:"Outra",estado:"SP",cidade:"São Paulo",bairro:"Morumbi",membros:13500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Casais"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:true,novidade:false,icon:"🕊",cor:"#2A5090"},
+  {id:46,nome:"Igreja Batista Shalom",pastor:"Oséias de Paula",cargo:"Pastor",denom:"Batista",estado:"MG",cidade:"Uberlândia",bairro:"Centro",membros:5300,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:47,nome:"Assembleia de Deus — Florianópolis",pastor:"Gilberto Lages",cargo:"Pastor",denom:"Assembleia",estado:"SC",cidade:"Florianópolis",bairro:"Trindade",membros:11000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:false,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:48,nome:"Igreja Luterana — São Leopoldo",pastor:"Nestor Geraldo",cargo:"Pastor",denom:"Luterana",estado:"RS",cidade:"São Leopoldo",bairro:"Centro",membros:3800,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Libras","Acessível a cadeirante"],cultos:["Domingo"],verified:true,destaque:false,novidade:false,icon:"✟",cor:"#5A3A8A"},
+  {id:49,nome:"Igreja Batista Lagoinha Alphaville",pastor:"Fernando Valadão",cargo:"Pastor",denom:"Batista",estado:"SP",cidade:"Barueri",bairro:"Alphaville",membros:8500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil","Casais"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:50,nome:"Igreja Presbiteriana do Caminho",pastor:"Rodrigo Silva",cargo:"Reverendo",denom:"Presbiteriana",estado:"MG",cidade:"Belo Horizonte",bairro:"Funcionários",membros:4200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Escola bíblica","Ministério jovem","Libras","Acessível a cadeirante"],cultos:["Domingo","Quarta-feira"],verified:true,destaque:false,novidade:true,icon:"⛪",cor:"#3D2B0E"},
+];
+
+  </div><!-- /admin-body -->
+</div><!-- /aba-cadastrar -->
+
+<!-- ════ ABA: RELATÓRIOS ════ -->
+<div class="dash-section" id="aba-relatorios">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+
+    <!-- CADASTROS POR SEMANA (simulado) -->
+    <div class="chart-card">
+      <div class="chart-title">Crescimento semanal</div>
+      <div class="chart-sub">Novos cadastros nos últimos 7 dias</div>
+      <div class="kpi-week" id="kpiWeek"></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;" id="kpiLabels"></div>
+    </div>
+
+    <!-- RESUMO GERAL -->
+    <div class="chart-card">
+      <div class="chart-title">Resumo geral do portal</div>
+      <div class="chart-sub">Visão consolidada de todos os dados</div>
+      <div id="resumoGeral" style="margin-top:8px;"></div>
+    </div>
+
+  </div>
+
+  <!-- TABELA COMPLETA POR DENOMINAÇÃO -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:14px;font-weight:800;color:var(--deep);">📊 Relatório por denominação</div>
+      <button onclick="exportarRelatorio()" style="padding:7px 16px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">💾 Exportar CSV</button>
+    </div>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Denominação</th>
+          <th>Igrejas</th>
+          <th>Verificadas</th>
+          <th>Em destaque</th>
+          <th>Estados</th>
+          <th>% do total</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaDenoms"></tbody>
+    </table>
+  </div>
+
+  <!-- COBERTURA POR REGIÃO -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+      <div style="font-size:14px;font-weight:800;color:var(--deep);">🗺 Cobertura por região</div>
+    </div>
+    <div style="padding:20px;" id="regiaoRelatorio"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">OK</span>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   ADMIN v3 — AJUDE O MINISTÉRIO
+   Dashboard + Gestão de Igrejas
+════════════════════════════════════════ */
+
+// ─── BANCO LOCAL ───
+let igrejas = JSON.parse(localStorage.getItem('admin_igrejas') || '[]');
+let editId = null;
+let nextId = igrejas.length ? Math.max(...igrejas.map(i=>i.id))+1 : 100;
+let listaFiltrada = [];
+
+// ─── NAVEGAÇÃO POR ABAS ───
+function mudarAba(aba){
+  document.querySelectorAll('.dash-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.dash-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('aba-'+aba).classList.add('active');
+  const tabs = ['dashboard','igrejas','cadastrar','relatorios'];
+  const idx = tabs.indexOf(aba);
+  document.querySelectorAll('.dash-tab')[idx]?.classList.add('active');
+  if(aba==='dashboard') renderDashboard();
+  if(aba==='igrejas') renderTabela();
+  if(aba==='relatorios') renderRelatorios();
+}
+
+// ─── DASHBOARD ───
+function renderDashboard(){
+  const ig = igrejas;
+  const verif  = ig.filter(i=>i.verified).length;
+  const dest   = ig.filter(i=>i.destaque).length;
+  const nov    = ig.filter(i=>i.novidade).length;
+
+  document.getElementById('mTotal').textContent  = ig.length;
+  document.getElementById('mVerif').textContent  = verif;
+  document.getElementById('mDest').textContent   = dest;
+  document.getElementById('mNov').textContent    = nov;
+  document.getElementById('mVerifPctNum').textContent = ig.length ? Math.round(verif/ig.length*100) : 0;
+
+  renderChartDenom();
+  renderChartEstados();
+  renderRecursosBars();
+  renderMapaEstados();
+  renderAtividade();
+  renderDestaques();
+}
+
+// Gráfico denominações (doughnut)
+function renderChartDenom(){
+  const ctx = document.getElementById('chartDenom');
+  if(!ctx) return;
+  const counts = {};
+  igrejas.forEach(i=>{ counts[i.denom]=(counts[i.denom]||0)+1; });
+  const labels = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  const vals   = labels.map(l=>counts[l]);
+  const cores  = ['#B8813A','#1F6B62','#2A5090','#5A3A8A','#3D2B0E','#C0392B','#27AE60','#E67E22'];
+  if(window._chartDenom) window._chartDenom.destroy();
+  window._chartDenom = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:cores,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}
+  });
+}
+
+// Gráfico estados (barras)
+function renderChartEstados(){
+  const ctx = document.getElementById('chartEstados');
+  if(!ctx) return;
+  const counts = {};
+  igrejas.forEach(i=>{ counts[i.estado]=(counts[i.estado]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(window._chartEst) window._chartEst.destroy();
+  window._chartEst = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: sorted.map(s=>s[0]),
+      datasets:[{data:sorted.map(s=>s[1]),backgroundColor:'rgba(184,129,58,.75)',borderRadius:6,borderSkipped:false}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{font:{size:10}},grid:{display:false}}}
+    }
+  });
+}
+
+// Barras de recursos
+function renderRecursosBars(){
+  const recursos = ['Transmissão ao vivo','Dízimos online','Escola bíblica','Ministério jovem','Ministério infantil','Libras','Acessível a cadeirante'];
+  const cores    = ['#B8813A','#1F6B62','#2A5090','#5A3A8A','#27AE60','#E67E22','#C0392B'];
+  const total    = igrejas.length || 1;
+  const wrap     = document.getElementById('recursosBars');
+  if(!wrap) return;
+  wrap.innerHTML = recursos.map((r,i)=>{
+    const cnt = igrejas.filter(ig=>ig.tags.includes(r)).length;
+    const pct = Math.round(cnt/total*100);
+    return `<div class="denom-bar-item">
+      <div class="denom-nome" style="font-size:11px;">${r.replace('Acessível a cadeirante','Acessível').replace('Transmissão ao vivo','Transmissão')}</div>
+      <div class="denom-track"><div class="denom-fill" style="width:${pct}%;background:${cores[i]}"></div></div>
+      <div class="denom-num">${cnt}</div>
+    </div>`;
+  }).join('');
+}
+
+// Mapa de estados
+function renderMapaEstados(){
+  const todos = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+  const comIg = new Set(igrejas.map(i=>i.estado));
+  const wrap  = document.getElementById('mapaEstados');
+  if(!wrap) return;
+  wrap.innerHTML = todos.map(e=>{
+    const cnt = igrejas.filter(i=>i.estado===e).length;
+    return `<div class="estado-pill ${comIg.has(e)?'tem':''}">
+      <span class="estado-sig">${e}</span>
+      <span class="estado-count">${cnt||'—'}</span>
+    </div>`;
+  }).join('');
+}
+
+// Atividade recente
+function renderAtividade(){
+  const wrap = document.getElementById('atividadeList');
+  if(!wrap) return;
+  const ultimos = [...igrejas].slice(-5).reverse();
+  if(!ultimos.length){ wrap.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted2);font-size:13px;">Nenhuma igreja cadastrada ainda.</div>'; return; }
+  wrap.innerHTML = ultimos.map(ig=>`
+    <div class="ativ-item">
+      <div class="ativ-ico">${ig.icon}</div>
+      <div class="ativ-text">
+        <div class="ativ-nome">${ig.nome}</div>
+        <div class="ativ-meta">${ig.cargo} ${ig.pastor} · ${ig.cidade}/${ig.estado}</div>
+      </div>
+      <div class="ativ-time">#${ig.id}</div>
+    </div>`).join('');
+}
+
+// Destaques
+function renderDestaques(){
+  const wrap = document.getElementById('destaqueList');
+  if(!wrap) return;
+  const dest = igrejas.filter(i=>i.destaque).slice(0,5);
+  if(!dest.length){ wrap.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted2);font-size:13px;">Nenhuma igreja em destaque.</div>'; return; }
+  wrap.innerHTML = dest.map(ig=>`
+    <div class="ativ-item">
+      <div class="ativ-ico" style="background:rgba(184,129,58,.1)">${ig.icon}</div>
+      <div class="ativ-text">
+        <div class="ativ-nome">${ig.nome}</div>
+        <div class="ativ-meta">${ig.denom} · ${ig.membros.toLocaleString('pt-BR')} membros</div>
+      </div>
+      <span class="tbl-badge tbl-d">★ Pro</span>
+    </div>`).join('');
+}
+
+// ─── TABELA DE IGREJAS ───
+function renderTabela(){
+  listaFiltrada = [...igrejas];
+  const selEst = document.getElementById('listaFiltroEst');
+  if(selEst.options.length<=1){
+    const estados = [...new Set(igrejas.map(i=>i.estado))].sort();
+    estados.forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=e;selEst.appendChild(o);});
+  }
+  filtrarLista();
+}
+
+function filtrarLista(){
+  const q   = (document.getElementById('listaBusca')?.value||'').toLowerCase();
+  const est = document.getElementById('listaFiltroEst')?.value||'';
+  listaFiltrada = igrejas.filter(ig=>{
+    const mQ = !q||ig.nome.toLowerCase().includes(q)||ig.pastor.toLowerCase().includes(q)||ig.cidade.toLowerCase().includes(q);
+    const mE = !est||ig.estado===est;
+    return mQ&&mE;
+  });
+  document.getElementById('listaTotal').textContent = listaFiltrada.length;
+  const tbody = document.getElementById('tabelaIgrejas');
+  if(!tbody) return;
+  tbody.innerHTML = listaFiltrada.map(ig=>`
+    <tr>
+      <td><strong>${ig.icon} ${ig.nome}</strong></td>
+      <td>${ig.cargo} ${ig.pastor}</td>
+      <td>${ig.cidade}/${ig.estado}</td>
+      <td>${ig.denom}</td>
+      <td>${ig.membros.toLocaleString('pt-BR')}</td>
+      <td>
+        ${ig.verified?'<span class="tbl-badge tbl-v">✓ Verif.</span>':''} 
+        ${ig.destaque?'<span class="tbl-badge tbl-d">★</span>':''} 
+        ${ig.novidade?'<span class="tbl-badge tbl-n">🆕</span>':''}
+      </td>
+      <td style="display:flex;gap:6px;">
+        <button onclick="editarIgreja(${ig.id})" style="padding:5px 10px;background:var(--warm);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✏️</button>
+        <button onclick="excluirIgreja(${ig.id})" style="padding:5px 10px;background:rgba(192,57,43,.06);border:1px solid rgba(192,57,43,.2);border-radius:6px;font-size:11px;font-weight:700;color:var(--red);cursor:pointer;">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ─── RELATÓRIOS ───
+function renderRelatorios(){
+  // KPI semanal (simulado com distribuição realista)
+  const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const vals = [3,8,12,10,7,15,5]; // Simulação de cadastros por dia
+  const max  = Math.max(...vals);
+  const kpiW = document.getElementById('kpiWeek');
+  const kpiL = document.getElementById('kpiLabels');
+  if(kpiW) kpiW.innerHTML = vals.map((v,i)=>`
+    <div class="kpi-day">
+      <div class="kpi-bar-wrap"><div class="kpi-bar" style="height:${Math.round(v/max*56)}px"></div></div>
+      <div class="kpi-day-val">${v}</div>
+    </div>`).join('');
+  if(kpiL) kpiL.innerHTML = dias.map(d=>`<div style="text-align:center;font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:.5px;">${d}</div>`).join('');
+
+  // Resumo geral
+  const ig      = igrejas;
+  const total   = ig.length;
+  const verif   = ig.filter(i=>i.verified).length;
+  const dest    = ig.filter(i=>i.destaque).length;
+  const estados = new Set(ig.map(i=>i.estado)).size;
+  const denoms  = new Set(ig.map(i=>i.denom)).size;
+  const resumo  = document.getElementById('resumoGeral');
+  if(resumo) resumo.innerHTML = [
+    ['🏛 Total de igrejas', total],
+    ['✓ Igrejas verificadas', `${verif} (${total?Math.round(verif/total*100):0}%)`],
+    ['★ Em destaque (Pro)', dest],
+    ['🗺 Estados cobertos', estados],
+    ['⛪ Denominações', denoms],
+    ['📍 Média por estado', total&&estados?Math.round(total/estados*10)/10:0],
+    ['👥 Total de membros', ig.reduce((s,i)=>s+i.membros,0).toLocaleString('pt-BR')],
+  ].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(184,129,58,.08);font-size:13px;"><span style="color:var(--muted)">${l}</span><strong>${v}</strong></div>`).join('');
+
+  // Tabela por denominação
+  const countsDenom = {};
+  ig.forEach(i=>{
+    if(!countsDenom[i.denom]) countsDenom[i.denom]={total:0,verif:0,dest:0,estados:new Set()};
+    countsDenom[i.denom].total++;
+    if(i.verified) countsDenom[i.denom].verif++;
+    if(i.destaque) countsDenom[i.denom].dest++;
+    countsDenom[i.denom].estados.add(i.estado);
+  });
+  const tbody2 = document.getElementById('tabelaDenoms');
+  if(tbody2) tbody2.innerHTML = Object.entries(countsDenom).sort((a,b)=>b[1].total-a[1].total).map(([d,v])=>`
+    <tr>
+      <td><strong>${d}</strong></td>
+      <td>${v.total}</td>
+      <td>${v.verif}</td>
+      <td>${v.dest}</td>
+      <td>${v.estados.size}</td>
+      <td>${total?Math.round(v.total/total*100):0}%</td>
+    </tr>`).join('');
+
+  // Cobertura por região
+  const regioes = {
+    'Sudeste':['SP','RJ','MG','ES'],
+    'Sul':['PR','SC','RS'],
+    'Nordeste':['BA','CE','PE','MA','PB','RN','PI','AL','SE'],
+    'Centro-Oeste':['GO','MT','MS','DF'],
+    'Norte':['AM','PA','AC','AP','RO','RR','TO']
+  };
+  const rWrap = document.getElementById('regiaoRelatorio');
+  if(rWrap) rWrap.innerHTML = Object.entries(regioes).map(([reg,ests])=>{
+    const cnt = ig.filter(i=>ests.includes(i.estado)).length;
+    const pct = total?Math.round(cnt/total*100):0;
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+        <strong>${reg}</strong><span style="color:var(--muted)">${cnt} igrejas (${pct}%)</span>
+      </div>
+      <div style="height:8px;background:var(--warm);border-radius:100px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:100px;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function exportarRelatorio(){
+  const ig = igrejas;
+  const header = 'Nome,Pastor,Denominação,Cidade,Estado,Membros,Verificada,Destaque\n';
+  const rows   = ig.map(i=>[i.nome,i.pastor,i.denom,i.cidade,i.estado,i.membros,i.verified?'Sim':'Não',i.destaque?'Sim':'Não'].join(',')).join('\n');
+  const blob   = new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8;'});
+  const url    = URL.createObjectURL(blob);
+  const a      = document.createElement('a');
+  a.href=url; a.download='igrejas_relatorio_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV exportado com sucesso!','📊');
+}
+
+// ─── HELPERS ───
+function getCultos(){return['c_dom','c_seg','c_ter','c_qua','c_qui','c_sex','c_sab'].filter(id=>document.getElementById(id)?.checked).map(id=>document.getElementById(id).value);}
+function getTags(){return['t_live','t_diz','t_eb','t_jov','t_inf','t_lib','t_aces','t_mul','t_cas'].filter(id=>document.getElementById(id)?.checked).map(id=>document.getElementById(id).value);}
+
+function showToast(msg,icon='✅'){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIcon').textContent=icon;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function buildObj(){
+  const nome=document.getElementById('f_nome')?.value.trim();
+  const pastor=document.getElementById('f_pastor')?.value.trim();
+  if(!nome||!pastor){showToast('Preencha nome e pastor!','⚠️');return null;}
+  const cidade=document.getElementById('f_cidade')?.value.trim();
+  if(!cidade){showToast('Preencha a cidade!','⚠️');return null;}
+  const cultos=getCultos();
+  const tags=getTags();
+  const icone=document.querySelector('input[name="icone"]:checked')?.value||'🏛';
+  const cor=document.querySelector('input[name="cor"]:checked')?.value||'#B8813A';
+  const membrosNum=parseInt(document.getElementById('f_membros_num')?.value||50);
+  const membrosCat=document.getElementById('f_membros_cat')?.value||'pequena';
+  return{id:editId!==null?editId:nextId,nome,pastor,cargo:document.getElementById('f_cargo')?.value,denom:document.getElementById('f_denom')?.value,estado:document.getElementById('f_estado')?.value,cidade,bairro:document.getElementById('f_bairro')?.value.trim()||cidade,membros:membrosNum,membros_cat:membrosCat,tags:tags.length?tags:['Cultos presenciais'],cultos:cultos.length?cultos:['Domingo'],verified:document.getElementById('f_verified')?.checked||false,destaque:document.getElementById('f_destaque')?.checked||false,novidade:document.getElementById('f_nova')?.checked||true,icon:icone,cor};
+}
+
+function formatObj(obj){
+  return`  {id:${obj.id},nome:"${obj.nome}",pastor:"${obj.pastor}",cargo:"${obj.cargo}",denom:"${obj.denom}",estado:"${obj.estado}",cidade:"${obj.cidade}",bairro:"${obj.bairro}",membros:${obj.membros},membros_cat:"${obj.membros_cat}",tags:[${obj.tags.map(t=>`"${t}"`).join(',')}],cultos:[${obj.cultos.map(c=>`"${c}"`).join(',')}],verified:${obj.verified},destaque:${obj.destaque},novidade:${obj.novidade},icon:"${obj.icon}",cor:"${obj.cor}"}`;
+}
+
+function gerarCodigo(){
+  const obj=buildObj();
+  if(!obj)return;
+  if(editId!==null){const idx=igrejas.findIndex(i=>i.id===editId);igrejas[idx]=obj;editId=null;document.getElementById('formModo').textContent='Novo registro';}
+  else{igrejas.push(obj);nextId++;}
+  localStorage.setItem('admin_igrejas',JSON.stringify(igrejas));
+  renderLista();
+  const code=formatObj(obj);
+  document.getElementById('outputBox').textContent=code;
+  showToast('Código gerado! Copie e cole no igrejas.html','⚡');
+}
+
+function gerarListaCompleta(){
+  if(!igrejas.length){showToast('Nenhuma igreja cadastrada ainda','⚠️');return;}
+  const code=`const IGREJAS = [\n${igrejas.map(o=>formatObj(o)).join(',\n')}\n];`;
+  document.getElementById('outputBox').textContent=code;
+  showToast('Lista completa gerada!','📄');
+}
+
+function copiarCodigo(){
+  const txt=document.getElementById('outputBox').textContent;
+  if(txt.startsWith('//')){showToast('Gere o código primeiro!','⚠️');return;}
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.getElementById('btnCopy');
+    btn.textContent='✅ Copiado!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='📋 Copiar código';btn.classList.remove('copied');},2000);
+    showToast('Código copiado!','📋');
+  });
+}
+
+function renderLista(){
+  const wrap=document.getElementById('listaIgrejas');
+  if(!wrap)return;
+  document.getElementById('totalIgrejas').textContent=igrejas.length+' registro'+(igrejas.length!==1?'s':'');
+  if(!igrejas.length){wrap.innerHTML='<div class="empty-list">Nenhuma igreja adicionada ainda.</div>';return;}
+  wrap.innerHTML=igrejas.map(ig=>`
+    <div class="igreja-item">
+      <div class="ig-icon">${ig.icon}</div>
+      <div class="ig-info">
+        <div class="ig-nome">${ig.nome}</div>
+        <div class="ig-meta">${ig.cargo} ${ig.pastor} · ${ig.cidade}/${ig.estado}</div>
+        <div class="ig-badges">
+          ${ig.verified?'<span class="ig-badge ig-badge-v">✓ Verificada</span>':''}
+          ${ig.destaque?'<span class="ig-badge ig-badge-d">★ Destaque</span>':''}
+          ${ig.novidade?'<span class="ig-badge ig-badge-n">🆕 Nova</span>':''}
+        </div>
+      </div>
+      <div class="ig-actions">
+        <button class="btn-secondary" style="padding:6px 12px;font-size:11px" onclick="editarIgreja(${ig.id})">✏️</button>
+        <button class="btn-danger" onclick="excluirIgreja(${ig.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function editarIgreja(id){
+  const ig=igrejas.find(i=>i.id===id);
+  if(!ig)return;
+  editId=id;
+  mudarAba('cadastrar');
+  document.getElementById('formModo').textContent='Editando: '+ig.nome;
+  document.getElementById('f_nome').value=ig.nome;
+  document.getElementById('f_pastor').value=ig.pastor;
+  document.getElementById('f_cargo').value=ig.cargo;
+  document.getElementById('f_denom').value=ig.denom;
+  document.getElementById('f_cidade').value=ig.cidade;
+  document.getElementById('f_bairro').value=ig.bairro;
+  document.getElementById('f_estado').value=ig.estado;
+  document.getElementById('f_verified').checked=ig.verified;
+  document.getElementById('f_destaque').checked=ig.destaque;
+  document.getElementById('f_nova').checked=ig.novidade;
+  ['c_dom','c_seg','c_ter','c_qua','c_qui','c_sex','c_sab'].forEach(cid=>{const el=document.getElementById(cid);if(el)el.checked=ig.cultos.includes(el.value);});
+  ['t_live','t_diz','t_eb','t_jov','t_inf','t_lib','t_aces','t_mul','t_cas'].forEach(tid=>{const el=document.getElementById(tid);if(el)el.checked=ig.tags.includes(el.value);});
+  document.querySelectorAll('input[name="icone"]').forEach(el=>{el.checked=el.value===ig.icon;});
+  document.querySelectorAll('input[name="cor"]').forEach(el=>{el.checked=el.value===ig.cor;});
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast('Editando: '+ig.nome,'✏️');
+}
+
+function excluirIgreja(id){
+  const ig=igrejas.find(i=>i.id===id);
+  if(!confirm(`Excluir "${ig.nome}"?`))return;
+  igrejas=igrejas.filter(i=>i.id!==id);
+  localStorage.setItem('admin_igrejas',JSON.stringify(igrejas));
+  renderLista();
+  filtrarLista();
+  showToast('Igreja removida','🗑');
+}
+
+function limparForm(){
+  ['f_nome','f_pastor','f_cidade','f_bairro','f_endereco'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.querySelectorAll('.tag-check').forEach(el=>el.checked=false);
+  const i1=document.querySelector('#i1');if(i1)i1.checked=true;
+  const cr=document.querySelector('input[name="cor"][value="#B8813A"]');if(cr)cr.checked=true;
+  const fv=document.getElementById('f_verified');if(fv)fv.checked=true;
+  const fd=document.getElementById('f_destaque');if(fd)fd.checked=false;
+  const fn=document.getElementById('f_nova');if(fn)fn.checked=true;
+  editId=null;
+  document.getElementById('formModo').textContent='Novo registro';
+}
+
+function mostrarInstrucoes(){const el=document.getElementById('instrucoes');if(el)el.style.display=el.style.display==='none'?'block':'none';}
+
+function exportarJSON(){
+  if(!igrejas.length){showToast('Nenhuma igreja para exportar','⚠️');return;}
+  const blob=new Blob([JSON.stringify(igrejas,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='igrejas_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+  showToast('Backup exportado!','💾');
+}
+
+function importarJSON(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!Array.isArray(data))throw new Error();
+      if(!confirm(`Importar ${data.length} igrejas? Os dados atuais serão substituídos.`))return;
+      igrejas=data;nextId=igrejas.length?Math.max(...igrejas.map(i=>i.id))+1:100;
+      localStorage.setItem('admin_igrejas',JSON.stringify(igrejas));
+      renderLista();showToast(`${data.length} igrejas importadas!`,'📂');
+    }catch{showToast('Arquivo inválido','❌');}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+// ─── IGREJAS REAIS PRÉ-CARREGADAS ───
+const IGREJAS_REAIS=[
+  {id:1,nome:"Igreja Batista da Lagoinha",pastor:"Márcio Valadão",cargo:"Pastor",denom:"Batista",estado:"MG",cidade:"Belo Horizonte",bairro:"Lagoinha",membros:45000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:2,nome:"Assembleia de Deus Ministério do Belém",pastor:"José Wellington Bezerra da Costa",cargo:"Pastor",denom:"Assembleia",estado:"SP",cidade:"São Paulo",bairro:"Belém",membros:700000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério infantil","Libras"],cultos:["Domingo","Terça","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:3,nome:"Renascer em Cristo",pastor:"Estevam Hernandes",cargo:"Bispo",denom:"Outra",estado:"SP",cidade:"São Paulo",bairro:"Brás",membros:120000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🔥",cor:"#B8813A"},
+  {id:4,nome:"Assembleia de Deus Vitória em Cristo",pastor:"Silas Malafaia",cargo:"Pastor",denom:"Assembleia",estado:"RJ",cidade:"Rio de Janeiro",bairro:"Madureira",membros:95000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:5,nome:"Igreja Sara Nossa Terra",pastor:"Robson Rodovalho",cargo:"Bispo",denom:"Outra",estado:"DF",cidade:"Brasília",bairro:"Taguatinga",membros:85000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🕊",cor:"#2A5090"},
+  {id:6,nome:"Igreja Batista Atitude",pastor:"Ailton Machado",cargo:"Pastor",denom:"Batista",estado:"SP",cidade:"São Paulo",bairro:"Tatuapé",membros:15000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:7,nome:"Catedral da Fé — AD Manaus",pastor:"Samuel Câmara",cargo:"Pastor",denom:"Assembleia",estado:"AM",cidade:"Manaus",bairro:"Centro",membros:50000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Ministério infantil","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+  {id:8,nome:"Igreja Batista da Lagoinha Alphaville",pastor:"Fernando Valadão",cargo:"Pastor",denom:"Batista",estado:"SP",cidade:"Barueri",bairro:"Alphaville",membros:8500,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:9,nome:"Igreja Batista Nova Aliança",pastor:"Claudio Duarte",cargo:"Pastor",denom:"Batista",estado:"DF",cidade:"Brasília",bairro:"Samambaia",membros:9200,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Ministério jovem","Escola bíblica","Ministério infantil"],cultos:["Domingo","Quarta-feira","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"🏛",cor:"#B8813A"},
+  {id:10,nome:"Assembleia de Deus — Belém do Pará",pastor:"Manoel Ferreira",cargo:"Pastor",denom:"Assembleia",estado:"PA",cidade:"Belém",bairro:"Marco",membros:65000,membros_cat:"megaigreja",tags:["Transmissão ao vivo","Dízimos online","Escola bíblica","Ministério jovem","Ministério infantil","Libras"],cultos:["Domingo","Terça","Quinta","Sexta-feira"],verified:true,destaque:true,novidade:false,icon:"✝",cor:"#1F6B62"},
+];
+
+// ─── INIT ───
+if(!igrejas.length){igrejas=IGREJAS_REAIS;nextId=200;localStorage.setItem('admin_igrejas',JSON.stringify(igrejas));}
+document.getElementById('headerData').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+renderLista();
+renderDashboard();
+</script>
+
+</body>
+</html>

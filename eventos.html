@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda de Eventos Cristãos — Ajude o Ministério</title>
+<meta name="description" content="Calendário de eventos cristãos em todo o Brasil. Conferências, retiros, congressos e cultos especiais. Encontre e cadastre eventos do seu ministério.">
+<meta name="keywords" content="eventos cristãos, conferências evangélicas, retiro espiritual, congresso cristão, agenda de eventos igrejas brasil">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ajudeoministerio.com.br/eventos.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ajude o Ministério">
+<meta property="og:url" content="https://www.ajudeoministerio.com.br/eventos.html">
+<meta property="og:title" content="Agenda de Eventos Cristãos — Ajude o Ministério">
+<meta property="og:description" content="Conferências, retiros e congressos cristãos em todo o Brasil. Encontre eventos perto de você ou divulgue o da sua Igreja.">
+<meta property="og:image" content="https://mkt.hpsystem.com.br/sitepad-data/uploads/2026/03/grupo-pessoas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('aBu8WaR83BBfaZau5');</script>
+<style>
+:root{
+  --gold:#B8813A;--gold2:#D4A55A;--gold3:#F0C878;
+  --cream:#FDFAF4;--warm:#F7F0E4;--warm2:#EFE5D0;
+  --deep:#1A1208;--text:#2C1F0A;--muted:#7A6A52;--muted2:#A08C70;
+  --teal:#1F6B62;--teal2:#2A9486;
+  --border:rgba(184,129,58,0.18);--shadow:rgba(58,35,10,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+.cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transition:transform .15s,background .3s;top:0;left:0;}
+.cur-r{position:fixed;width:28px;height:28px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;opacity:.5;top:0;left:0;transition:all .2s ease;}
+body,a,button,[role="button"],input,textarea,select,label{cursor:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:18px 60px;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+nav.scrolled{background:rgba(253,250,244,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 60px;box-shadow:0 2px 20px var(--shadow);}
+.nav-logo{display:flex;align-items:center;text-decoration:none;transition:opacity .3s;}
+.nav-logo:hover{opacity:.85;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--muted);text-decoration:none;transition:color .25s;}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;padding:10px 24px;border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;transition:transform .3s,box-shadow .3s;box-shadow:0 4px 18px rgba(184,129,58,.3);text-decoration:none;}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(184,129,58,.45);}
+
+/* PAGE HERO */
+.page-hero{padding:130px 60px 64px;background:var(--cream);position:relative;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:120%;height:120%;background:radial-gradient(ellipse 60% 50% at 50% 10%,rgba(240,200,120,.15) 0%,transparent 70%);pointer-events:none;}
+.ph-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1;}
+.ph-breadcrumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted2);margin-bottom:20px;}
+.ph-breadcrumb a{color:var(--muted2);text-decoration:none;transition:color .2s;}
+.ph-breadcrumb a:hover{color:var(--gold);}
+.ph-breadcrumb span{color:var(--gold);}
+.ph-title{font-family:'Lora',serif;font-size:clamp(36px,5vw,58px);font-weight:700;line-height:1.1;color:var(--deep);margin-bottom:12px;}
+.ph-title em{font-style:italic;background:linear-gradient(135deg,var(--gold),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ph-sub{font-size:17px;color:var(--muted);max-width:540px;line-height:1.75;margin-bottom:32px;}
+.ph-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.ph-stat-val{font-family:'Lora',serif;font-size:24px;font-weight:700;color:var(--gold);}
+.ph-stat-label{font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px;}
+
+/* FILTROS BAR */
+.filtros-bar{background:#fff;border-bottom:1px solid var(--border);padding:14px 60px;position:sticky;top:68px;z-index:100;box-shadow:0 4px 20px var(--shadow);}
+.filtros-inner{max-width:1200px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.tipo-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.tipo-tabs::-webkit-scrollbar{display:none;}
+.tipo-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:100px;border:1.5px solid transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;color:var(--muted);background:var(--warm);transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.tipo-tab:hover{border-color:var(--gold2);color:var(--text);}
+.tipo-tab.active{background:rgba(184,129,58,.1);border-color:var(--gold);color:var(--gold);}
+.filter-select-bar{padding:9px 32px 9px 13px;background:var(--warm);border:1.5px solid rgba(184,129,58,.15);border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A6A52' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;transition:border-color .2s;}
+.filter-select-bar:focus{border-color:var(--gold2);outline:none;}
+.divider-v{width:1px;height:28px;background:var(--border);flex-shrink:0;}
+.btn-cadastrar-ev{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:none;border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 3px 14px rgba(31,107,98,.25);transition:transform .2s,box-shadow .2s;white-space:nowrap;margin-left:auto;}
+.btn-cadastrar-ev:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(31,107,98,.4);}
+
+/* MAIN LAYOUT */
+.main-layout{max-width:1200px;margin:0 auto;padding:36px 60px 80px;display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:start;}
+
+/* CALENDÁRIO MINI */
+.cal-card{background:#fff;border:1px solid rgba(184,129,58,.12);border-radius:18px;overflow:hidden;margin-bottom:16px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--deep);}
+.cal-mes{font-family:'Lora',serif;font-size:15px;font-weight:700;color:#fff;}
+.cal-nav{background:rgba(255,255,255,.1);border:none;color:#fff;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .2s;}
+.cal-nav:hover{background:rgba(255,255,255,.2);}
+.cal-grid{padding:12px 14px;}
+.cal-dias-sem{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dia{height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--muted);transition:all .2s;position:relative;}
+.cal-dia:hover{background:var(--warm);color:var(--text);}
+.cal-dia.tem-evento{color:var(--gold);font-weight:700;background:rgba(184,129,58,.08);}
+.cal-dia.tem-evento::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--gold);}
+.cal-dia.hoje{background:var(--deep);color:#fff;font-weight:700;}
+.cal-dia.hoje.tem-evento::after{background:var(--gold3);}
+.cal-dia.outro-mes{opacity:.3;}
+
+/* SIDEBAR DESTAQUES */
+.sidebar-card{background:#fff;border:1px solid rgba(184,129,58,.12);border-radius:18px;padding:22px;margin-bottom:16px;}
+.sidebar-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+.dest-ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.dest-ev:last-child{border-bottom:none;padding-bottom:0;}
+.dest-data{background:var(--deep);border-radius:10px;padding:6px 10px;text-align:center;flex-shrink:0;}
+.dest-dia{font-family:'Lora',serif;font-size:18px;font-weight:700;color:var(--gold3);line-height:1;}
+.dest-mes{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:1px;}
+.dest-nome{font-size:13px;font-weight:700;color:var(--deep);line-height:1.3;margin-bottom:3px;}
+.dest-loc{font-size:11px;color:var(--muted2);}
+
+/* PRÓXIMOS EVENTS */
+.prox-section{margin-bottom:28px;}
+.prox-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.prox-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* CARDS EVENTO */
+.eventos-grid{display:flex;flex-direction:column;gap:16px;}
+.evento-card{background:#fff;border:1px solid rgba(184,129,58,.1);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:90px 1fr;transition:transform .3s,box-shadow .3s;}
+.evento-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px var(--shadow);}
+.evento-card.destaque{border-color:rgba(184,129,58,.3);box-shadow:0 4px 20px rgba(184,129,58,.1);}
+.ev-data-col{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 12px;position:relative;}
+.ev-data-col::after{content:'';position:absolute;right:0;top:16px;bottom:16px;width:1px;background:var(--border);}
+.ev-dia{font-family:'Lora',serif;font-size:32px;font-weight:700;line-height:1;color:var(--deep);}
+.ev-mes{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);margin-top:2px;}
+.ev-ano{font-size:10px;color:var(--muted2);margin-top:1px;}
+.ev-body{padding:18px 20px;}
+.ev-badges{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.ev-badge{font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 10px;border-radius:100px;}
+.evb-tipo{background:rgba(31,107,98,.1);color:var(--teal);}
+.evb-destaque{background:rgba(184,129,58,.1);color:var(--gold);}
+.evb-gratuito{background:rgba(42,148,134,.1);color:var(--teal2);}
+.evb-online{background:rgba(42,80,144,.1);color:#2A5090;}
+.ev-nome{font-family:'Lora',serif;font-size:18px;font-weight:700;color:var(--deep);line-height:1.2;margin-bottom:4px;}
+.ev-org{font-size:12px;color:var(--muted2);margin-bottom:10px;}
+.ev-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+.ev-meta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;}
+.ev-meta-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);}
+.ev-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);}
+.ev-vagas{font-size:12px;color:var(--muted2);}
+.ev-vagas span{font-weight:700;color:var(--text);}
+.btn-ev-inscr{padding:8px 18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.btn-ev-inscr:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(184,129,58,.4);}
+.btn-ev-info{padding:7px 16px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;transition:all .2s;text-decoration:none;}
+.btn-ev-info:hover{border-color:var(--gold2);color:var(--gold);}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:52px;margin-bottom:14px;}
+.empty-title{font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--deep);margin-bottom:8px;}
+.empty-text{font-size:14px;color:var(--muted);}
+
+/* CTA CADASTRAR EVENTO */
+.cta-cadastrar{background:linear-gradient(135deg,var(--deep),#2C1F0A);border-radius:20px;padding:40px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;}
+.cta-cadastrar::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(184,129,58,.12),transparent);pointer-events:none;}
+.cta-cad-title{font-family:'Lora',serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;position:relative;z-index:1;line-height:1.3;}
+.cta-cad-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.6;position:relative;z-index:1;}
+.btn-cad-ev{display:block;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 4px 18px rgba(184,129,58,.35);position:relative;z-index:1;transition:transform .2s,box-shadow .2s;}
+.btn-cad-ev:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(184,129,58,.5);}
+
+/* FORM SECTION */
+.form-section{padding:80px 60px;background:var(--warm);}
+.form-inner{max-width:860px;margin:0 auto;}
+.form-card{background:#fff;border:1px solid rgba(184,129,58,.15);border-radius:24px;padding:48px;box-shadow:0 20px 80px var(--shadow);position:relative;overflow:hidden;}
+.form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold3),var(--teal2));}
+.form-card-title{font-family:'Lora',serif;font-size:28px;font-weight:700;color:var(--deep);margin-bottom:6px;}
+.form-card-sub{font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:12px;font-weight:700;color:var(--text);letter-spacing:.3px;}
+.req{color:#C0392B;margin-left:2px;}
+.form-input,.form-select,.form-textarea{padding:12px 15px;background:var(--warm);border:1.5px solid rgba(184,129,58,.15);border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .25s,box-shadow .25s;appearance:none;width:100%;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(184,129,58,.1);background:#fff;}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted2);}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.6;}
+.form-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237A6A52' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;}
+.form-check{display:flex;align-items:flex-start;gap:10px;margin-bottom:22px;}
+.form-check input{width:18px;height:18px;accent-color:var(--gold);flex-shrink:0;margin-top:1px;}
+.form-check-label{font-size:12px;color:var(--muted);line-height:1.6;}
+.form-check-label a{color:var(--gold);font-weight:600;text-decoration:none;}
+.btn-submit{width:100%;padding:17px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border:none;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;box-shadow:0 6px 28px rgba(184,129,58,.35);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(184,129,58,.5);}
+.btn-submit::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .6s;}
+.btn-submit:hover::after{transform:translateX(100%);}
+.form-security{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted2);margin-top:12px;}
+.form-success{display:none;text-align:center;padding:32px 0;}
+.success-icon{font-size:64px;margin-bottom:16px;}
+.success-title{font-family:'Lora',serif;font-size:26px;font-weight:700;color:var(--deep);margin-bottom:10px;}
+.success-text{font-size:15px;color:var(--muted);line-height:1.75;}
+
+/* VERSÍCULO */
+.versiculo{background:linear-gradient(135deg,var(--teal) 0%,#134F48 100%);color:#fff;text-align:center;padding:72px 60px;position:relative;overflow:hidden;}
+.versiculo::before{content:'"';position:absolute;top:-40px;left:50%;transform:translateX(-50%);font-family:'Lora',serif;font-size:260px;font-weight:700;color:rgba(255,255,255,.04);line-height:1;}
+.vers-text{font-family:'Lora',serif;font-size:clamp(20px,3vw,34px);font-style:italic;font-weight:400;line-height:1.55;max-width:700px;margin:0 auto 16px;position:relative;z-index:1;}
+.vers-ref{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.45);position:relative;z-index:1;}
+
+/* FOOTER */
+footer{background:var(--deep);color:rgba(255,255,255,.5);padding:40px 60px 24px;}
+.footer-inner{max-width:1200px;margin:0 auto;border-top:1px solid rgba(255,255,255,.06);padding-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.foot-logo{font-family:'Lora',serif;font-size:17px;font-weight:700;color:rgba(255,255,255,.7);}
+.foot-logo em{color:var(--gold2);font-style:italic;}
+footer p{font-size:12px;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-d1{transition-delay:.1s;}
+.reveal-d2{transition-delay:.2s;}
+
+@media(max-width:1024px){.main-layout{grid-template-columns:1fr;}}
+@media(max-width:768px){
+  nav{padding:14px 24px;}nav.scrolled{padding:12px 24px;}.nav-links{display:none;}
+  .page-hero{padding:100px 24px 52px;}
+  .filtros-bar{padding:12px 20px;}
+  .filtros-inner{gap:8px;}
+  .btn-cadastrar-ev{margin-left:0;}
+  .main-layout{padding:20px 20px 60px;}
+  .evento-card{grid-template-columns:72px 1fr;}
+  .ev-dia{font-size:24px;}
+  .form-section{padding:52px 24px;}
+  .form-card{padding:26px 18px;}
+  .form-grid{grid-template-columns:1fr;}
+  .versiculo{padding:52px 24px;}
+  footer{padding:32px 24px 18px;}
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="cur-r" id="curR"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" width="200" height="46">
+      <defs>
+        <linearGradient id="nS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9A6018"/><stop offset="50%" stop-color="#C88028"/><stop offset="100%" stop-color="#8A5010"/></linearGradient>
+        <linearGradient id="nC" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFE080"/><stop offset="100%" stop-color="#B87020"/></linearGradient>
+        <radialGradient id="nB" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#D4A040" stop-opacity=".12"/><stop offset="100%" stop-color="#8A5A10" stop-opacity=".02"/></radialGradient>
+        <filter id="nG"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="nSf"><feGaussianBlur stdDeviation=".5"/></filter>
+      </defs>
+      <path d="M3 26 Q10 10 30 9 Q50 8 58 26 Q50 44 30 43 Q10 42 3 26Z" fill="url(#nB)"/>
+      <path d="M4 26 Q11 11 30 10 Q49 9 57 26 Q49 43 30 42 Q11 41 4 26Z" fill="none" stroke="url(#nS)" stroke-width="1.6" opacity=".82" filter="url(#nSf)"/>
+      <path d="M27 9 Q36 2 46 5 Q50 7 52 9" fill="rgba(154,96,24,.04)" stroke="url(#nS)" stroke-width="1.1" opacity=".5"/>
+      <path d="M51 26 Q62 17 68 11 Q64 22 68 26 Q64 30 68 41 Q62 35 51 26Z" fill="rgba(154,96,24,.06)" stroke="url(#nS)" stroke-width="1.5" opacity=".72" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="15" cy="23" r="6" fill="none" stroke="url(#nS)" stroke-width="1.4" opacity=".68"/>
+      <circle cx="15" cy="23" r="2.5" fill="rgba(80,40,8,.4)"/>
+      <line x1="36" y1="11" x2="36" y2="41" stroke="url(#nC)" stroke-width="1.8" stroke-linecap="round" filter="url(#nG)" opacity=".62"/>
+      <line x1="18" y1="26" x2="54" y2="26" stroke="url(#nC)" stroke-width="1.8" stroke-linecap="round" filter="url(#nG)" opacity=".62"/>
+      <line x1="76" y1="8" x2="76" y2="44" stroke="rgba(154,96,24,.18)" stroke-width="1"/>
+      <text x="88" y="22" font-family="'Cormorant Garamond',Georgia,serif" font-size="14" font-weight="300" fill="#3A2808" letter-spacing="3" opacity=".85">Ajude o</text>
+      <text x="86" y="44" font-family="'Cormorant Garamond',Georgia,serif" font-size="24" font-weight="300" font-style="italic" fill="url(#nS)" filter="url(#nG)">Ministério</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#como-funciona">Como Tudo Funciona</a></li>
+    <li><a href="igrejas.html">🏛 Igrejas</a></li>
+    <li><a href="fornecedores.html">🛍 Fornecedores</a></li>
+    <li><a href="eventos.html" class="active">🗓 Eventos</a></li>
+  </ul>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="http://www.ajudeoministerio.com.br/loja" target="_blank" class="nav-cta" style="background:linear-gradient(135deg,var(--teal),var(--teal2));box-shadow:0 4px 18px rgba(31,107,98,.3);">🛍 KingMarket</a>
+    <a href="#cadastrar-evento" class="nav-cta">+ Divulgar meu evento</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="ph-inner">
+    <div class="ph-breadcrumb reveal">
+      <a href="index.html">Início</a>
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="#A08C70" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span>Eventos</span>
+    </div>
+    <h1 class="ph-title reveal">Agenda de <em>Eventos</em><br>Cristãos do Brasil</h1>
+    <p class="ph-sub reveal">Conferências, retiros, congressos e cultos especiais. Encontre eventos perto de você ou divulgue o da sua Igreja.</p>
+    <div class="ph-stats reveal">
+      <div>
+        <div class="ph-stat-val" id="statTotal">18</div>
+        <div class="ph-stat-label">Eventos<br>cadastrados</div>
+      </div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div>
+        <div class="ph-stat-val" id="statProx">7</div>
+        <div class="ph-stat-label">Nos próximos<br>30 dias</div>
+      </div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div>
+        <div class="ph-stat-val" id="statEstados">11</div>
+        <div class="ph-stat-label">Estados<br>com eventos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTROS -->
+<div class="filtros-bar">
+  <div class="filtros-inner">
+    <div class="tipo-tabs" id="tipoTabs">
+      <button class="tipo-tab active" onclick="filtrarTipo('')" data-tipo="">🗓 Todos</button>
+      <button class="tipo-tab" onclick="filtrarTipo('Conferência')" data-tipo="Conferência">🎤 Conferências</button>
+      <button class="tipo-tab" onclick="filtrarTipo('Retiro')" data-tipo="Retiro">⛺ Retiros</button>
+      <button class="tipo-tab" onclick="filtrarTipo('Congresso')" data-tipo="Congresso">🏟 Congressos</button>
+      <button class="tipo-tab" onclick="filtrarTipo('Culto')" data-tipo="Culto">🕊 Cultos especiais</button>
+      <button class="tipo-tab" onclick="filtrarTipo('Show')" data-tipo="Show">🎸 Shows / Louvores</button>
+    </div>
+    <div class="divider-v"></div>
+    <select class="filter-select-bar" id="filterEstadoEv" onchange="filtrarEventos()">
+      <option value="">Todos os estados</option>
+    </select>
+    <a href="#cadastrar-evento" class="btn-cadastrar-ev">+ Divulgar meu evento</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- EVENTOS -->
+  <div>
+    <!-- DESTAQUES -->
+    <div class="prox-section" id="destaquesSection">
+      <div class="prox-title">⭐ Destaques</div>
+      <div class="eventos-grid" id="gridDestaques"></div>
+    </div>
+    <!-- PRÓXIMOS -->
+    <div class="prox-section" id="proximosSection">
+      <div class="prox-title" id="proximosLabel">Próximos eventos</div>
+      <div class="eventos-grid" id="gridProximos"></div>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">🗓</div>
+      <div class="empty-title">Nenhum evento encontrado</div>
+      <div class="empty-text">Tente outro filtro ou seja o primeiro a cadastrar nesta categoria!</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside>
+    <!-- CALENDÁRIO -->
+    <div class="cal-card">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calNavegar(-1)">‹</button>
+        <div class="cal-mes" id="calMes">Abril 2026</div>
+        <button class="cal-nav" onclick="calNavegar(1)">›</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dias-sem">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div class="cal-dias" id="calDias"></div>
+      </div>
+    </div>
+
+    <!-- PRÓXIMOS NA SIDEBAR -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">Em breve</div>
+      <div id="sidebarProximos"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-cadastrar">
+      <div class="cta-cad-title">Tem um evento para divulgar?</div>
+      <div class="cta-cad-sub">Alcance milhares de fiéis em todo o Brasil. Cadastro gratuito.</div>
+      <a href="#cadastrar-evento" class="btn-cad-ev">🗓 Cadastrar meu evento</a>
+    </div>
+  </aside>
+</div>
+
+<!-- FORM CADASTRO DE EVENTO -->
+<section class="form-section" id="cadastrar-evento">
+  <div class="form-inner">
+    <div class="form-card">
+      <div id="formWrap">
+        <div class="form-card-title">🗓 Divulgue seu Evento</div>
+        <div class="form-card-sub">Preencha os dados abaixo. Sua equipe será contatada em até 24h para publicar o evento na agenda.</div>
+        <form id="evForm" onsubmit="submitEvento(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Nome do evento <span class="req">*</span></label>
+              <input class="form-input" id="ev_nome" type="text" placeholder="Ex: Conferência Fé Viva 2026" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tipo de evento <span class="req">*</span></label>
+              <select class="form-select" id="ev_tipo" required>
+                <option value="">Selecionar...</option>
+                <option>Conferência</option>
+                <option>Retiro</option>
+                <option>Congresso</option>
+                <option>Culto especial</option>
+                <option>Show / Louvor</option>
+                <option>Treinamento / Capacitação</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Data de início <span class="req">*</span></label>
+              <input class="form-input" id="ev_data" type="date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Data de término <span style="font-weight:400;color:var(--muted2);font-size:11px;">(se mais de 1 dia)</span></label>
+              <input class="form-input" id="ev_data_fim" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Horário</label>
+              <input class="form-input" id="ev_hora" type="text" placeholder="Ex: 19h30 · Sábado e Domingo">
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Local / Endereço <span class="req">*</span></label>
+              <input class="form-input" id="ev_local" type="text" placeholder="Ex: Igreja Batista Central — Rua das Flores, 123 · São Paulo/SP" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cidade <span class="req">*</span></label>
+              <input class="form-input" id="ev_cidade" type="text" placeholder="São Paulo" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado <span class="req">*</span></label>
+              <select class="form-select" id="ev_estado" required>
+                <option value="">UF</option>
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+                <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+                <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+                <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+                <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+                <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+                <option>SP</option><option>SE</option><option>TO</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Descrição do evento</label>
+              <textarea class="form-textarea" id="ev_desc" placeholder="Descreva brevemente o evento, palestrantes, programação e público-alvo..." maxlength="400"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Responsável pelo evento <span class="req">*</span></label>
+              <input class="form-input" id="ev_resp" type="text" placeholder="Pr. João da Silva" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">WhatsApp para contato <span class="req">*</span></label>
+              <input class="form-input" id="ev_wpp" type="tel" placeholder="(11) 99999-9999" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-mail <span class="req">*</span></label>
+              <input class="form-input" id="ev_email" type="email" placeholder="evento@suaigreja.com.br" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ingresso / Inscrição</label>
+              <select class="form-select" id="ev_ingresso">
+                <option value="Gratuito">Gratuito</option>
+                <option value="Pago">Pago — com informar valor</option>
+                <option value="Contribuição voluntária">Contribuição voluntária</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link de inscrição <span style="font-weight:400;color:var(--muted2);font-size:11px;">(opcional)</span></label>
+              <input class="form-input" id="ev_link" type="text" placeholder="www.suaigreja.com.br/evento">
+            </div>
+          </div>
+          <div class="form-check" style="margin-top:8px;">
+            <input type="checkbox" id="ev_aceito" required>
+            <label class="form-check-label" for="ev_aceito">Confirmo que tenho autorização para divulgar este evento e concordo com os <a href="#">Termos de Uso</a> do portal Ajude o Ministério.</label>
+          </div>
+          <button type="submit" class="btn-submit" id="submitEvBtn">🗓 Enviar para publicação — Gratuito</button>
+        </form>
+        <div class="form-security">🔒 Seus dados estão seguros · LGPD</div>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div class="success-icon">🙏</div>
+        <div class="success-title">Evento recebido!</div>
+        <div class="success-text">Nossa equipe publicará o seu evento na agenda em até 24 horas. Você será avisado pelo WhatsApp.<br><br><strong>Que seja um evento de muito fruto!</strong></div>
+        <div style="margin-top:24px;">
+          <a href="eventos.html" style="display:inline-flex;align-items:center;gap:8px;padding:13px 28px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;border-radius:100px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 6px 24px rgba(184,129,58,.35);">🗓 Ver agenda de eventos →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERSÍCULO -->
+<div class="versiculo reveal">
+  <p class="vers-text">"Não deixemos de reunir-nos, como alguns costumam fazer, mas encorajemo-nos uns aos outros."</p>
+  <p class="vers-ref">Hebreus 10:25</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="foot-logo">Ajude o <em>Ministério</em></div>
+    <p>© 2026 Ajude o Ministério · Todos os direitos reservados</p>
+    <p>Feito com 🙏 fé e tecnologia · Brasil</p>
+  </div>
+</footer>
+
+<script>
+/* ═══ BANCO DE EVENTOS ═══ */
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MESES_CURTO = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+const EVENTOS = [
+  {id:1,nome:"Conferência Fé & Família",tipo:"Conferência",dia:10,mes:4,ano:2026,hora:"19h30",local:"Igreja Batista da Lagoinha",cidade:"Belo Horizonte",estado:"MG",org:"Igreja Batista da Lagoinha",desc:"Conferência anual dedicada ao fortalecimento das famílias cristãs. Palestrantes nacionais, adoração e muito mais.",ingresso:"Gratuito",link:"",destaque:true,icon:"🎤",cor:"#B8813A"},
+  {id:2,nome:"Retiro de Jovens — Geração Fiel",tipo:"Retiro",dia:18,mes:4,ano:2026,hora:"Sexta 18h até Domingo 17h",local:"Sítio Recanto da Paz — Rod. Castelo Branco km 52",cidade:"Sorocaba",estado:"SP",org:"Igreja Batista Atitude",desc:"Retiro intensivo para jovens entre 15 e 30 anos. Pregação, louvor, esportes e comunhão.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"⛺",cor:"#1F6B62"},
+  {id:3,nome:"Congresso Nacional de Louvor",tipo:"Congresso",dia:25,mes:4,ano:2026,hora:"19h",local:"Ginásio Nilson Nelson",cidade:"Brasília",estado:"DF",org:"Sara Nossa Terra",desc:"O maior congresso de louvor do Centro-Oeste. Bandas nacionais e internacionais. Capacidade para 15.000 pessoas.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"🎸",cor:"#2A5090"},
+  {id:4,nome:"Culto de Ação de Graças — Lagoinha",tipo:"Culto",dia:3,mes:5,ano:2026,hora:"18h",local:"Igreja Batista da Lagoinha — Auditório Principal",cidade:"Belo Horizonte",estado:"MG",org:"Igreja Batista da Lagoinha",desc:"Culto especial de celebração com transmissão ao vivo. Todas as famílias são bem-vindas.",ingresso:"Gratuito",link:"",destaque:false,icon:"🕊",cor:"#B8813A"},
+  {id:5,nome:"Conferência Mulheres de Valor",tipo:"Conferência",dia:9,mes:5,ano:2026,hora:"8h às 18h",local:"Centro de Convenções Ulysses Guimarães",cidade:"Brasília",estado:"DF",org:"Igreja Presbiteriana de Brasília",desc:"Conferência voltada para mulheres cristãs em todas as fases da vida. Palestras, louvor e workshops.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:false,icon:"👩",cor:"#5A3A8A"},
+  {id:6,nome:"Retiro de Casais — Renovando Laços",tipo:"Retiro",dia:16,mes:5,ano:2026,hora:"Sábado 8h até Domingo 17h",local:"Fazenda Recanto Cristão",cidade:"Campinas",estado:"SP",org:"Comunidade Cristã Paz e Vida",desc:"Fim de semana exclusivo para casais. Dinâmicas, conselheiros, louvor e tempo de qualidade juntos.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"💑",cor:"#B8813A"},
+  {id:7,nome:"Show Gospel — Fernandinho em Recife",tipo:"Show",dia:24,mes:5,ano:2026,hora:"20h",local:"Arena de Pernambuco",cidade:"Recife",estado:"PE",org:"Produtora Shalom Eventos",desc:"Noite de adoração com Fernandinho. Uma das maiores vozes do louvor nacional em um show inédito.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"🎤",cor:"#1F6B62"},
+  {id:8,nome:"Congresso Homens de Fé",tipo:"Congresso",dia:6,mes:6,ano:2026,hora:"8h às 22h",local:"Expo Center Norte",cidade:"São Paulo",estado:"SP",org:"Assembleia de Deus Vitória em Cristo",desc:"Congresso exclusivo para homens cristãos. Pregações impactantes, networking ministerial e adoração.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:false,icon:"👨",cor:"#3D2B0E"},
+  {id:9,nome:"Retiro Espiritual da Família",tipo:"Retiro",dia:13,mes:6,ano:2026,hora:"Sábado 7h até Domingo 20h",local:"Sitio Monte das Oliveiras",cidade:"Curitiba",estado:"PR",org:"Igreja Batista Central de Curitiba",desc:"Retiro para toda a família. Adultos, jovens e crianças em programação separada e integrada.",ingresso:"Contribuição voluntária",link:"",destaque:false,icon:"⛺",cor:"#B8813A"},
+  {id:10,nome:"Conferência Missionária Nacional",tipo:"Conferência",dia:20,mes:6,ano:2026,hora:"19h",local:"Assembleia de Deus — Sede Belém",cidade:"Belém",estado:"PA",org:"Assembleia de Deus Belém do Pará",desc:"Conferência com foco em missões e evangelismo. Líderes missionários do Brasil e do mundo.",ingresso:"Gratuito",link:"",destaque:true,icon:"🌍",cor:"#1F6B62"},
+  {id:11,nome:"Culto de Pentecostes — AD Manaus",tipo:"Culto",dia:8,mes:6,ano:2026,hora:"17h",local:"Catedral da Fé",cidade:"Manaus",estado:"AM",org:"AD Manaus",desc:"Culto especial de Pentecostes com transmissão ao vivo para todo o Brasil.",ingresso:"Gratuito",link:"",destaque:false,icon:"🔥",cor:"#1F6B62"},
+  {id:12,nome:"Congresso de Jovens — Virada Cristã",tipo:"Congresso",dia:4,mes:7,ano:2026,hora:"19h",local:"Estádio Olímpico Nilton Santos",cidade:"Rio de Janeiro",estado:"RJ",org:"Assembleia de Deus Vitória em Cristo",desc:"O maior congresso de jovens do sudeste. Artistas nacionais, pregação e experiência de vida.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"🏟",cor:"#2A5090"},
+  {id:13,nome:"Show Diante do Trono — Salvador",tipo:"Show",dia:19,mes:7,ano:2026,hora:"19h30",local:"Arena Fonte Nova",cidade:"Salvador",estado:"BA",org:"Ministério Diante do Trono",desc:"Noite de adoração com o Ministério Diante do Trono em Salvador. Esperado público de 20 mil pessoas.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"🎸",cor:"#B8813A"},
+  {id:14,nome:"Conferência de Líderes — SulBrasil",tipo:"Conferência",dia:8,mes:8,ano:2026,hora:"8h",local:"Fiergs — Centro de Eventos",cidade:"Porto Alegre",estado:"RS",org:"Igreja Luterana Catedral de Porto Alegre",desc:"Conferência para pastores e líderes do sul do Brasil. Capacitação ministerial e comunhão entre denominações.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:false,icon:"🎤",cor:"#5A3A8A"},
+  {id:15,nome:"Retiro de Adolescentes — Conexão",tipo:"Retiro",dia:14,mes:8,ano:2026,hora:"Sexta 18h até Domingo 17h",local:"Pousada Serrana",cidade:"Florianópolis",estado:"SC",org:"Assembleia de Deus Florianópolis",desc:"Retiro anual para adolescentes de 13 a 17 anos. Louvor, pregação, esportes e conexão com Deus.",ingresso:"Pago",link:"",destaque:false,icon:"⛺",cor:"#1F6B62"},
+  {id:16,nome:"Congresso Nacional Batista",tipo:"Congresso",dia:22,mes:8,ano:2026,hora:"8h",local:"Expominas",cidade:"Belo Horizonte",estado:"MG",org:"Convenção Batista Brasileira",desc:"O maior evento das igrejas batistas do Brasil. Palestras, exposições e celebrações.",ingresso:"Pago",link:"https://wa.me/5511940011339",destaque:true,icon:"🏟",cor:"#B8813A"},
+  {id:17,nome:"Culto das Nações — Fortaleza",tipo:"Culto",dia:5,mes:9,ano:2026,hora:"18h",local:"Centro de Convenções do Ceará",cidade:"Fortaleza",estado:"CE",org:"Igreja Quadrangular Fortaleza",desc:"Culto inter-denominacional celebrando a diversidade do Corpo de Cristo no Nordeste.",ingresso:"Gratuito",link:"",destaque:false,icon:"🕊",cor:"#B8813A"},
+  {id:18,nome:"Conferência Avivamento Brasil",tipo:"Conferência",dia:26,mes:9,ano:2026,hora:"19h",local:"Ginásio Divino Braga",cidade:"Goiânia",estado:"GO",org:"Igreja Batista Gólgota",desc:"Conferência anual com foco em avivamento e transformação da sociedade através da fé cristã.",ingresso:"Gratuito",link:"",destaque:true,icon:"🔥",cor:"#B8813A"},
+];
+
+let filtrados = [...EVENTOS];
+let tipoAtivo = '';
+let calAno = 2026;
+let calMes = 3; // abril (0-indexed)
+
+/* ═══ RENDER EVENTOS ═══ */
+const MESES_ABREV = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function fmtData(ev){
+  if(ev.data_fim && ev.data_fim !== ev.dia){
+    return `${ev.dia} a ${ev.data_fim} de ${MESES_ABREV[ev.mes-1]}`;
+  }
+  return `${ev.dia} de ${MESES[ev.mes-1]}`;
+}
+
+function cardEv(ev){
+  return `
+  <div class="evento-card ${ev.destaque?'destaque':''} reveal">
+    <div class="ev-data-col" style="background:${ev.cor}08">
+      <div class="ev-dia" style="color:${ev.cor}">${String(ev.dia).padStart(2,'0')}</div>
+      <div class="ev-mes">${MESES_ABREV[ev.mes-1]}</div>
+      <div class="ev-ano">${ev.ano}</div>
+    </div>
+    <div class="ev-body">
+      <div class="ev-badges">
+        <span class="ev-badge evb-tipo">${ev.tipo}</span>
+        ${ev.destaque?'<span class="ev-badge evb-destaque">★ Destaque</span>':''}
+        ${ev.ingresso==='Gratuito'?'<span class="ev-badge evb-gratuito">Gratuito</span>':''}
+      </div>
+      <div class="ev-nome">${ev.nome}</div>
+      <div class="ev-org">${ev.org}</div>
+      <div class="ev-desc">${ev.desc}</div>
+      <div class="ev-meta">
+        <div class="ev-meta-item">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1C4.34 1 3 2.31 3 3.92 3 6.38 6 10.5 6 10.5S9 6.38 9 3.92C9 2.31 7.66 1 6 1z" stroke="#7A6A52" stroke-width="1.1"/><circle cx="6" cy="3.92" r="1.1" stroke="#7A6A52" stroke-width="1.1"/></svg>
+          ${ev.cidade} — ${ev.estado}
+        </div>
+        <div class="ev-meta-item">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="#7A6A52" stroke-width="1.1"/><path d="M6 3.5v2.5l1.5 1" stroke="#7A6A52" stroke-width="1.1" stroke-linecap="round"/></svg>
+          ${ev.hora}
+        </div>
+        <div class="ev-meta-item">📍 ${ev.local.split('—')[0].trim()}</div>
+      </div>
+      <div class="ev-footer">
+        <div class="ev-vagas">Ingresso: <span>${ev.ingresso}</span></div>
+        <div style="display:flex;gap:8px;">
+          ${ev.link?`<a href="${ev.link}" target="_blank" class="btn-ev-inscr">Inscrever-se →</a>`:''}
+          <a href="https://wa.me/5511940011339?text=Ol%C3%A1!%20Vi%20o%20evento%20${encodeURIComponent(ev.nome)}%20na%20agenda%20do%20portal%20e%20quero%20saber%20mais." target="_blank" class="btn-ev-info">💬 Saber mais</a>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEventos(data){
+  const destaques = data.filter(e=>e.destaque);
+  const normais   = data.filter(e=>!e.destaque);
+  const dsec = document.getElementById('destaquesSection');
+  const psec = document.getElementById('proximosSection');
+  const emp  = document.getElementById('emptyState');
+
+  if(!data.length){
+    dsec.style.display='none'; psec.style.display='none'; emp.style.display='block';
+    return;
+  }
+  emp.style.display='none';
+
+  if(destaques.length){
+    dsec.style.display='block';
+    document.getElementById('gridDestaques').innerHTML = destaques.map(cardEv).join('');
+  } else { dsec.style.display='none'; }
+
+  if(normais.length){
+    psec.style.display='block';
+    document.getElementById('gridProximos').innerHTML = normais.map(cardEv).join('');
+  } else { psec.style.display='none'; }
+
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>revObs.observe(el));
+  applyHover();
+}
+
+/* ═══ FILTROS ═══ */
+function filtrarTipo(tipo){
+  tipoAtivo = tipo;
+  document.querySelectorAll('.tipo-tab').forEach(b=>b.classList.toggle('active',b.dataset.tipo===tipo));
+  filtrarEventos();
+}
+
+function filtrarEventos(){
+  const est = document.getElementById('filterEstadoEv').value;
+  filtrados = EVENTOS.filter(e=>{
+    const mTipo = !tipoAtivo || e.tipo===tipoAtivo;
+    const mEst  = !est || e.estado===est;
+    return mTipo && mEst;
+  });
+  // Ordena por data
+  filtrados.sort((a,b)=> a.ano!==b.ano?a.ano-b.ano : a.mes!==b.mes?a.mes-b.mes : a.dia-b.dia);
+  renderEventos(filtrados);
+}
+
+/* ═══ INIT ESTADOS ═══ */
+(function initEstados(){
+  const estados = [...new Set(EVENTOS.map(e=>e.estado))].sort();
+  const sel = document.getElementById('filterEstadoEv');
+  estados.forEach(e=>{ const o=document.createElement('option'); o.value=e; o.textContent=e; sel.appendChild(o); });
+
+  // Stats hero
+  const hoje = new Date();
+  const em30 = new Date(); em30.setDate(hoje.getDate()+30);
+  const prox = EVENTOS.filter(e=>{
+    const d = new Date(e.ano, e.mes-1, e.dia);
+    return d >= hoje && d <= em30;
+  });
+  document.getElementById('statTotal').textContent  = EVENTOS.length;
+  document.getElementById('statProx').textContent   = prox.length;
+  document.getElementById('statEstados').textContent= estados.length;
+
+  // Sidebar próximos
+  const proxSorted = [...EVENTOS].sort((a,b)=>a.ano!==b.ano?a.ano-b.ano:a.mes!==b.mes?a.mes-b.mes:a.dia-b.dia).slice(0,4);
+  document.getElementById('sidebarProximos').innerHTML = proxSorted.map(e=>`
+    <div class="dest-ev">
+      <div class="dest-data" style="background:${e.cor}">
+        <div class="dest-dia">${String(e.dia).padStart(2,'0')}</div>
+        <div class="dest-mes">${MESES_ABREV[e.mes-1]}</div>
+      </div>
+      <div>
+        <div class="dest-nome">${e.nome}</div>
+        <div class="dest-loc">${e.cidade} — ${e.estado}</div>
+      </div>
+    </div>`).join('');
+})();
+
+/* ═══ CALENDÁRIO ═══ */
+function renderCalendario(){
+  const diasComEv = new Set(
+    EVENTOS.filter(e=>e.mes-1===calMes && e.ano===calAno).map(e=>e.dia)
+  );
+  const hoje = new Date();
+  const primeiro = new Date(calAno, calMes, 1);
+  const diaSem   = primeiro.getDay();
+  const totalDias = new Date(calAno, calMes+1, 0).getDate();
+
+  document.getElementById('calMes').textContent = `${MESES[calMes]} ${calAno}`;
+  let html = '';
+  // dias do mês anterior
+  const diasAnt = new Date(calAno, calMes, 0).getDate();
+  for(let i=diaSem-1; i>=0; i--){
+    html += `<div class="cal-dia outro-mes">${diasAnt-i}</div>`;
+  }
+  // dias do mês
+  for(let d=1; d<=totalDias; d++){
+    const isHoje = d===hoje.getDate() && calMes===hoje.getMonth() && calAno===hoje.getFullYear();
+    const temEv  = diasComEv.has(d);
+    html += `<div class="cal-dia${isHoje?' hoje':''}${temEv?' tem-evento':''}" ${temEv?`onclick="filtrarDia(${d})" title="Ver eventos"`:''} style="${temEv?'cursor:pointer;':''}">${d}</div>`;
+  }
+  // dias próximo mês
+  const restante = 42 - diaSem - totalDias;
+  for(let d=1; d<=restante; d++){
+    html += `<div class="cal-dia outro-mes">${d}</div>`;
+  }
+  document.getElementById('calDias').innerHTML = html;
+}
+
+function calNavegar(dir){
+  calMes += dir;
+  if(calMes > 11){ calMes=0; calAno++; }
+  if(calMes < 0){ calMes=11; calAno--; }
+  renderCalendario();
+}
+
+function filtrarDia(dia){
+  filtrados = EVENTOS.filter(e=>e.dia===dia && e.mes-1===calMes && e.ano===calAno);
+  renderEventos(filtrados);
+  document.getElementById('destaquesSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+renderCalendario();
+
+/* ═══ SUBMIT ═══ */
+function submitEvento(e){
+  e.preventDefault();
+  const btn = document.getElementById('submitEvBtn');
+  btn.textContent='⏳ Enviando...'; btn.disabled=true;
+  const nome   = document.getElementById('ev_nome').value;
+  const tipo   = document.getElementById('ev_tipo').value;
+  const data   = document.getElementById('ev_data').value;
+  const hora   = document.getElementById('ev_hora').value||'—';
+  const local  = document.getElementById('ev_local').value;
+  const cidade = document.getElementById('ev_cidade').value;
+  const estado = document.getElementById('ev_estado').value;
+  const desc   = document.getElementById('ev_desc').value||'—';
+  const resp   = document.getElementById('ev_resp').value;
+  const wpp    = document.getElementById('ev_wpp').value;
+  const email  = document.getElementById('ev_email').value;
+  const ingr   = document.getElementById('ev_ingresso').value;
+  const link   = document.getElementById('ev_link').value||'—';
+  const agora  = new Date().toLocaleString('pt-BR');
+  const params = {
+    tipo:'Evento',tipo_emoji:'🗓',tipo_css:'evento',
+    nome,pastor:resp,cargo:tipo,email,whatsapp:wpp,cidade,estado,
+    denominacao_segmento:`${tipo} · ${data} · ${hora}`,
+    membros_site:`Local: ${local} | Ingresso: ${ingr} | Link: ${link}`,
+    data_cadastro:agora,reply_to:email
+  };
+  const enviar=()=>{
+    if(window.emailjs) return window.emailjs.send('service_fk3c5ym','template_gayhoqr',params,'aBu8WaR83BBfaZau5');
+    return new Promise(res=>setTimeout(res,1400));
+  };
+  enviar().then(()=>{
+    const msg=[
+      '👋 Ola, Gestor!','',
+      '🗓 Novo *Evento Cristão* submetido para publicacao!','',
+      `📋 *Evento:* ${nome}`,`🏷 *Tipo:* ${tipo}`,
+      `📅 *Data:* ${data} às ${hora}`,
+      `📍 *Local:* ${local}`,`🏙 *Cidade:* ${cidade} - ${estado}`,
+      `👤 *Responsavel:* ${resp}`,`📞 *WhatsApp:* ${wpp}`,`📧 *Email:* ${email}`,
+      `💰 *Ingresso:* ${ingr}`,`🔗 *Link:* ${link}`,
+      `📝 *Descricao:* ${desc.slice(0,120)}`,'',
+      `🕐 *Enviado em:* ${agora}`,'',
+      '📌 *Acao:* Publicar na agenda em ate 24h.',
+      '_Portal Ajude o Ministerio_'
+    ].join('\n');
+    const bytes=new TextEncoder().encode(msg);
+    let enc='';
+    bytes.forEach(b=>enc+='%'+b.toString(16).toUpperCase().padStart(2,'0'));
+    window.open('https://wa.me/5511940011339?text='+enc,'_blank');
+    document.getElementById('formWrap').style.display='none';
+    document.getElementById('formSuccess').style.display='block';
+    document.getElementById('cadastrar-evento').scrollIntoView({behavior:'smooth',block:'center'});
+  }).catch(()=>{
+    btn.textContent='🗓 Enviar para publicação — Gratuito';
+    btn.disabled=false;
+    alert('Erro ao enviar. Entre em contato pelo WhatsApp.');
+  });
+}
+
+/* ═══ MÁSCARA WPP ═══ */
+document.getElementById('ev_wpp').addEventListener('input',function(){
+  let v=this.value.replace(/\D/g,'');
+  if(v.length>0)v='('+v;
+  if(v.length>3)v=v.slice(0,3)+') '+v.slice(3);
+  if(v.length>10)v=v.slice(0,10)+'-'+v.slice(10,15);
+  this.value=v;
+});
+
+/* ═══ CURSOR ═══ */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-4+'px';cur.style.top=my-4+'px';});
+(function animR(){rx+=(mx-rx-14)*.13;ry+=(my-ry-14)*.13;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animR);})();
+function applyHover(){
+  document.querySelectorAll('a,button,.evento-card,.cal-dia.tem-evento').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.5)';cur.style.background='var(--teal2)';});
+    el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';cur.style.background='var(--gold)';});
+  });
+}
+
+/* ═══ NAVBAR ═══ */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40));
+
+/* ═══ REVEAL ═══ */
+const revObs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.06});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+/* ═══ INIT ═══ */
+filtrarEventos();
+applyHover();
+</script>
+
+<!-- CHATBOT PASTORAL -->
+<script src="chatbot.js"></script>
+</body>
+</html>
